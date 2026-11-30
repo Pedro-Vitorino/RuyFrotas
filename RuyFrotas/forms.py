@@ -74,6 +74,87 @@ class FormsUsuario(forms.ModelForm):
             usuario.save()
 
         return usuario
+    
+# =========================
+# ADMINISTRADOR
+# =========================
+class FormsAdministrador(forms.ModelForm):
+
+    pode_gerenciar_administradores = forms.BooleanField(
+        label='Administrador principal',
+        required=False,
+        initial=False,
+        widget=forms.CheckboxInput(attrs={
+            'class': 'form-check-input'
+        })
+    )
+
+    password = forms.CharField(
+        label='Senha',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Digite a senha'
+        }),
+        required=True
+    )
+
+    password_confirm = forms.CharField(
+        label='Confirmar senha',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Confirme a senha'
+        }),
+        required=True
+    )
+
+    class Meta:
+        model = Usuario
+        fields = [
+            'username',
+            'email',
+        ]
+
+        widgets = {
+            'username': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nome de usuário'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'E-mail'
+            }),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        password = cleaned_data.get('password')
+        password_confirm = cleaned_data.get('password_confirm')
+
+        if password and password != password_confirm:
+            self.add_error(
+                'password_confirm',
+                'As senhas não coincidem.'
+            )
+
+        return cleaned_data
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+
+        usuario.set_password(self.cleaned_data['password'])
+        usuario.tipo = 'ADMIN'
+        usuario.is_staff = False
+        usuario.is_superuser = False
+
+        usuario.pode_gerenciar_administradores = (
+            self.cleaned_data['pode_gerenciar_administradores']
+        )
+
+        if commit:
+            usuario.save()
+
+        return usuario
 
 
 # =========================

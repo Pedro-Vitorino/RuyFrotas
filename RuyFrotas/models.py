@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
+
 class Usuario(AbstractUser):
     TIPOS_USUARIO = [
         ('ADMIN', 'Administrador'),
@@ -11,6 +12,10 @@ class Usuario(AbstractUser):
         max_length=20,
         choices=TIPOS_USUARIO,
         default='MOTORISTA'
+    )
+    pode_gerenciar_administradores = models.BooleanField(
+        default=False,
+        verbose_name='Pode gerenciar administradores'
     )
 
 

@@ -855,6 +855,29 @@
                 </li>
 
               {% endif %}
+                <!-- Gerenciamento de Administradores -->
+                {% if request.user.tipo == 'ADMIN' and request.user.pode_gerenciar_administradores %}
+
+                    <li class="nav-item">
+
+                        <a
+                            href="{% url 'administradores' %}"
+                            class="nav-link {% block nav_administradores %}{% endblock %}"
+                        >
+
+                            <i class="nav-icon bi bi-shield-lock-fill"></i>
+
+                            <p>
+                                Administradores
+                            </p>
+
+                        </a>
+
+                    </li>
+
+                {% endif %}
+                <!--end::Gerenciamento de Administradores-->
+
               <!--end::Admin Menu-->
 
 

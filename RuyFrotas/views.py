@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404,redirect
 from .models import Motorista, Veiculo, Rota, Solicitacao, Manutencao,Gasto, Viagem
 from django.contrib import messages
-from .forms import FormsGasto, FormsManutencao, FormsMotorista, FormsSolicitacaoMotorista, FormsRota, FormsSolicitacao, FormsUsuario, FormsVeiculo, FormsViagem,  MotoristaFormSet, FormsMotoristaAdmin, FormsMinhaConta, FormsAlterarSenha
+from .forms import FormsGasto, FormsManutencao, FormsMotorista, FormsSolicitacaoMotorista, FormsRota, FormsSolicitacao, FormsUsuario, FormsVeiculo, FormsViagem,  MotoristaFormSet, FormsMotoristaAdmin, FormsMinhaConta, FormsAlterarSenha, FormsAdministrador
 
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
@@ -14,6 +14,7 @@ from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
+from functools import wraps
 
 @login_required
 @login_required
@@ -127,11 +128,30 @@ def index(request):
     return render(request, "RuyFrotas/index.html", contexto)
 
 
-## DECORATOR DOS ADMINISTRADORES
+## DECORATOR DOS ADMINISTRADORES E SUPER-ADMINISTRADORES
 def admin_required(view_func):
     @login_required
+    @wraps(view_func)
     def wrapper(request, *args, **kwargs):
+
         if request.user.tipo != 'ADMIN':
+            raise PermissionDenied
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
+
+
+def super_admin_required(view_func):
+    @login_required
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if (
+            request.user.tipo != 'ADMIN'
+            or not request.user.pode_gerenciar_administradores
+        ):
             raise PermissionDenied
 
         return view_func(request, *args, **kwargs)
@@ -216,35 +236,31 @@ def alterar_senha(request):
     )
 
 ## CADASTRO ADMIN
-@admin_required
+@super_admin_required
 def cadastrar_administrador(request):
 
     if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        password_confirm = request.POST.get('password_confirm')
+        form = FormsAdministrador(request.POST)
 
-        if password != password_confirm:
-            return render(request, 'RuyFrotas/cadastro_administrador.html', {
-                'erro': 'As senhas não coincidem.'
-            })
+        if form.is_valid():
+            form.save()
 
-        if Usuario.objects.filter(username=username).exists():
-            return render(request, 'RuyFrotas/cadastro_administrador.html', {
-                'erro': 'Esse usuário já existe.'
-            })
+            messages.success(
+                request,
+                'Administrador cadastrado com sucesso!'
+            )
 
-        usuario = Usuario.objects.create_user(
-            username=username,
-            email=email,
-            password=password,
-            tipo='ADMIN'
-        )
+            return redirect('administradores')
 
-        return redirect('login')
+    else:
+        form = FormsAdministrador()
 
-    return render(request, 'RuyFrotas/cadastro_administrador.html')
+    return render(
+        request,
+        'RuyFrotas/cadastro_administrador.html',
+        {'form': form}
+    )
+
 
 ## CADASTRO 
 @admin_required
@@ -320,6 +336,29 @@ def login_usuario(request):
 def logout_usuario(request):
     logout(request)
     return redirect('login')
+
+##ADMINISTRADORES
+
+from django.core.paginator import Paginator
+
+@super_admin_required
+def administradores(request):
+
+    lista_administradores = Usuario.objects.filter(
+        tipo='ADMIN'
+    ).order_by('-pode_gerenciar_administradores', 'username')
+
+    paginator = Paginator(lista_administradores, 10)
+    pagina = request.GET.get('page')
+    administradores = paginator.get_page(pagina)
+
+    return render(
+        request,
+        'RuyFrotas/administradores.html',
+        {
+            'administradores': administradores
+        }
+    )
 
 ## VEÍCULOS
 @admin_required
