@@ -1,0 +1,46 @@
+site_name: RuyFrotas
+site_description: Documentação técnica e manual do usuário do RuyFrotas
+site_url: "https://pedro-vitorino.github.io/RuyFrotas/"
+
+exclude_docs: |
+  /README.md
+
+theme:
+  name: material
+  language: pt
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - pymdownx.details
+  - pymdownx.superfences
+  - tables
+
+nav:
+  - Início: index.md
+  - Documentação técnica:
+      - Visão geral: arquitetura/visao-geral.md
+      - Instalação com Docker: instalacao/docker.md
+      - Instalação local: instalacao/local.md
+      - Primeiro superadministrador: instalacao/primeiro-superadministrador.md
+      - Modelos e relacionamentos: arquitetura/modelos-relacionamentos.md
+      - Perfis e permissões: arquitetura/perfis-permissoes.md
+  - Manual do usuário:
+      - Visão geral: manual/index.md
+      - Superadministrador: manual/superadministrador.md
+      - Administrador: manual/administrador.md
+      - Motorista: manual/motorista.md
+      - Módulos: manual/modulos.md
+  - Artefatos do projeto:
+      - Diagramas: diagramas/README.md
+      - Protótipos: protótipos/README.md
