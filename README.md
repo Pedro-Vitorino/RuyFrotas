@@ -48,7 +48,9 @@ Os itens abaixo não devem ser considerados recursos operacionais na versão atu
 
 ## Documentação
 
-A documentação técnica e o manual do usuário estão em `docs/`. A publicação como site está prevista por meio do MkDocs Material e GitHub Pages; a configuração de publicação deve ser concluída e testada antes de divulgar o endereço do site.
+A documentação técnica e o manual do usuário do RuyFrotas estão disponíveis no GitHub Pages:
+
+**[Acessar documentação do RuyFrotas](https://pedro-vitorino.github.io/RuyFrotas/)**
 
 ## Equipe
 
