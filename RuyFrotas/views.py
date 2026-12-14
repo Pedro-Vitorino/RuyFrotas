@@ -390,6 +390,7 @@ def administradores(request):
     )
 
 ## VEÍCULOS
+
 @admin_required
 def veiculos(request):
     lista_veiculos = Veiculo.objects.all().order_by('id')
@@ -401,23 +402,63 @@ def veiculos(request):
     context = {
         "veiculos": veiculos,
     }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/lista_veiculos.html",
+            context
+        )
+
     return render(request, "RuyFrotas/veiculos.html", context)
+
+
 
 @admin_required
 def novo_veiculo(request):
     if request.method == "POST":
         form = FormsVeiculo(request.POST, request.FILES)
+
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Veículo cadastrado com sucesso!'
+                })
+
             messages.success(request, 'Veículo cadastrado com sucesso!')
             return redirect("veiculos")
+
     else:
         form = FormsVeiculo()
 
     context = {
         "form": form,
+        "edicao": False,
+        "form_action": request.path,
     }
-    return render(request,"RuyFrotas/veiculo_editar.html", context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        if request.method == 'POST':
+            html = render_to_string(
+                'RuyFrotas/partials/form_veiculo.html',
+                context,
+                request=request
+            )
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            'RuyFrotas/partials/form_veiculo.html',
+            context
+        )
+
+    return render(request, "RuyFrotas/veiculo_editar.html", context)
 
 @admin_required
 def ver_veiculos(request, id_veiculo):
@@ -426,35 +467,72 @@ def ver_veiculos(request, id_veiculo):
     }
     return render(request, "RuyFrotas/veiculo_ver.html", context)
 
+
 @admin_required
 def editar_veiculos(request, id_veiculo):
     veiculo = get_object_or_404(Veiculo, id=id_veiculo)
+
     if request.method == "POST":
         form = FormsVeiculo(request.POST, request.FILES, instance=veiculo)
 
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Veículo editado com sucesso!'
+                })
+
             messages.success(request, 'Veículo editado com sucesso!')
             return redirect("veiculos")
-            
+
     else:
-        form = FormsVeiculo(instance= veiculo)
+        form = FormsVeiculo(instance=veiculo)
 
     context = {
         "form": form,
+        "veiculo": veiculo,
+        "edicao": True,
+        "form_action": request.path,
     }
-    return render(request, "RuyFrotas/veiculo_editar.html", context)
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        if request.method == "POST":
+            html = render_to_string(
+                'RuyFrotas/partials/form_veiculo.html',
+                context,
+                request=request
+            )
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            'RuyFrotas/partials/form_veiculo.html',
+            context
+        )
+
+    return render(request, "RuyFrotas/veiculo_editar.html", context)
 
 @admin_required
 def remover_veiculos(request, id_veiculo):
     if request.method == "POST":
         veiculo = get_object_or_404(Veiculo, id=id_veiculo)
         veiculo.delete()
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'message': 'Veículo removido com sucesso!'
+            })
+
         messages.success(request, 'Veículo removido com sucesso!')
         return redirect("veiculos")
-    else:
-        return render(request, "RuyFrotas/veiculo_remover.html")
+
+    return redirect("veiculos")
 
 
 ## MOTORISTAS

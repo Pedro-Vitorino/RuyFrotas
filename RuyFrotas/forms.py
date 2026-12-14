@@ -399,11 +399,22 @@ class FormsAlterarSenha(PasswordChangeForm):
 # VEÍCULO
 # =========================
 
+
+
+
 class FormsVeiculo(forms.ModelForm):
 
     class Meta:
         model = Veiculo
         fields = "__all__"
+
+        widgets = {
+            "motoristas": forms.CheckboxSelectMultiple(),
+            "observacao": forms.Textarea(attrs={
+                "rows": 3,
+                "placeholder": "Informações adicionais sobre o veículo..."
+            }),
+        }
 
 
 # =========================
