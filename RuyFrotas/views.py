@@ -1170,6 +1170,8 @@ def editar_manutencao(request, id_manutencao):
             )
 
 ## GASTOS
+## GASTOS
+
 @admin_required
 def gastos(request):
     lista_gastos = Gasto.objects.all().order_by('id')
@@ -1181,23 +1183,100 @@ def gastos(request):
     context = {
         "gastos": gastos,
     }
-    return render(request,"RuyFrotas/gastos.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/lista_gastos.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/gastos.html", context)
+
 
 @admin_required
 def novo_gasto(request):
     if request.method == "POST":
         form = FormsGasto(request.POST, request.FILES)
+
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Gasto cadastrado com sucesso!'
+                })
+
             messages.success(request, 'Gasto cadastrado com sucesso!')
-            return redirect("gastos")
+            return redirect('gastos')
+
     else:
         form = FormsGasto()
 
     context = {
         "form": form,
+        "form_action": request.path,
     }
-    return render(request,"RuyFrotas/gasto_editar.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/form_gasto.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/gasto_editar.html",
+        context
+    )
+
+
+@admin_required
+def editar_gastos(request, id_gastos):
+    gasto = get_object_or_404(Gasto, id=id_gastos)
+
+    if request.method == "POST":
+        form = FormsGasto(
+            request.POST,
+            request.FILES,
+            instance=gasto
+        )
+
+        if form.is_valid():
+            form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Gasto editado com sucesso!'
+                })
+
+            messages.success(request, 'Gasto editado com sucesso!')
+            return redirect('gastos')
+
+    else:
+        form = FormsGasto(instance=gasto)
+
+    context = {
+        "form": form,
+        "form_action": request.path,
+        "gasto": gasto,
+    }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/form_gasto.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/gasto_editar.html",
+        context
+    )
 
 @admin_required
 def ver_gastos(request, id_gastos):
@@ -1209,29 +1288,17 @@ def ver_gastos(request, id_gastos):
 @admin_required
 def remover_gastos(request, id_gastos):
     if request.method == "POST":
-        gastos = get_object_or_404(Gasto, id=id_gastos)
-        gastos.delete()
+        gasto = get_object_or_404(Gasto, id=id_gastos)
+        gasto.delete()
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'message': 'Gasto removido com sucesso!'
+            })
+
         messages.success(request, 'Gasto removido com sucesso!')
-        return redirect("gastos")
-    else:
-        return render(request, "RuyFrotas/gasto_remover.html")
+        return redirect('gastos')
 
+    return redirect('gastos')
 
-@admin_required
-def editar_gastos(request, id_gastos):
-    gasto = get_object_or_404(Gasto, id=id_gastos)
-    if request.method == "POST":
-        form = FormsGasto(request.POST, request.FILES, instance=gasto)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Gastos editados com sucesso!')
-            return redirect("gastos")
-            
-    else:
-        form = FormsGasto(instance= gasto)
-
-    context = {
-        "form": form,
-    }
-    return render(request, "RuyFrotas/gasto_editar.html", context)

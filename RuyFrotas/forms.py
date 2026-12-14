@@ -534,6 +534,7 @@ class FormsManutencao(forms.ModelForm):
 # GASTO
 # =========================
 
+
 class FormsGasto(forms.ModelForm):
 
     class Meta:
