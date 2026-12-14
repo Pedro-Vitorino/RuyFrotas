@@ -253,17 +253,38 @@ def cadastrar_administrador(request):
                 'Administrador cadastrado com sucesso!'
             )
 
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({'success': True})
+
             return redirect('administradores')
+
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            html = render_to_string(
+                'RuyFrotas/partials/form_administrador.html',
+                {'form': form},
+                request=request
+            )
+
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
 
     else:
         form = FormsAdministrador()
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(
+            request,
+            'RuyFrotas/partials/form_administrador.html',
+            {'form': form}
+        )
 
     return render(
         request,
         'RuyFrotas/cadastro_administrador.html',
         {'form': form}
     )
-
 
 ## CADASTRO 
 
@@ -381,12 +402,21 @@ def administradores(request):
     pagina = request.GET.get('page')
     administradores = paginator.get_page(pagina)
 
+    context = {
+        'administradores': administradores
+    }
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(
+            request,
+            'RuyFrotas/partials/lista_administradores.html',
+            context
+        )
+
     return render(
         request,
         'RuyFrotas/administradores.html',
-        {
-            'administradores': administradores
-        }
+        context
     )
 
 ## VEÍCULOS
