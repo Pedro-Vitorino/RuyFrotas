@@ -355,11 +355,28 @@ MotoristaFormSet = inlineformset_factory(
     can_delete=False
 )
 
+
 class FormsSolicitacaoMotorista(forms.ModelForm):
     class Meta:
         model = Solicitacao
-        exclude = ['motorista', 'atendida', 'data']
-        
+        fields = ['titulo', 'descricao']
+
+
+class FormsSolicitacaoAdmin(forms.ModelForm):
+    class Meta:
+        model = Solicitacao
+        fields = ['titulo', 'descricao', 'motorista']
+
+        widgets = {
+            'motorista': forms.Select(attrs={
+                'class': 'form-select'
+            })
+        }
+
+        labels = {
+            'motorista': 'Motorista associado (opcional)'
+        }
+
 # =========================
 # MINHA CONTA
 # =========================

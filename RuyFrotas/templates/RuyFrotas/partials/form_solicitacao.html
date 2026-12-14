@@ -1,0 +1,85 @@
+{% load crispy_forms_tags %}
+
+<form method="POST"
+      action="{{ form_action }}"
+      data-ajax-form
+      data-list-url="{% url 'solicitacoes' %}"
+      data-list-target="#listaSolicitacoes">
+
+    {% csrf_token %}
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            {% if edicao %}Editar solicitação{% else %}Nova solicitação{% endif %}
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Fechar">
+        </button>
+    </div>
+
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+        <div class="row g-3">
+
+            <!-- Identificação -->
+            <div class="col-12">
+                <h6 class="text-primary border-bottom pb-2">
+                    <i class="bi bi-card-text me-1"></i>
+                    Identificação da solicitação
+                </h6>
+            </div>
+
+            <div class="col-12">
+                {{ form.titulo|as_crispy_field }}
+            </div>
+
+            <!-- Descrição -->
+            <div class="col-12 mt-4">
+                <h6 class="text-primary border-bottom pb-2">
+                    <i class="bi bi-file-text me-1"></i>
+                    Descrição
+                </h6>
+            </div>
+
+            <div class="col-12">
+                {{ form.descricao|as_crispy_field }}
+            </div>
+
+            <!-- Motorista -->
+            {% if form.motorista %}
+            <div class="col-12 mt-4">
+                <h6 class="text-primary border-bottom pb-2">
+                    <i class="bi bi-person-badge me-1"></i>
+                    Motorista associado
+                </h6>
+
+                <small class="text-muted">
+                    Selecione o motorista relacionado à solicitação, se houver.
+                </small>
+            </div>
+
+            <div class="col-12">
+                {{ form.motorista|as_crispy_field }}
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+            {% if edicao %}Salvar alterações{% else %}Cadastrar solicitação{% endif %}
+        </button>
+    </div>
+
+</form>

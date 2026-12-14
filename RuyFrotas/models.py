@@ -125,14 +125,21 @@ class Rota (models.Model):
             return self.nome
 
 class Solicitacao(models.Model):
-    motorista = models.ForeignKey(Motorista, on_delete=models.CASCADE, related_name='solicitacoes')
+    motorista = models.ForeignKey(
+        Motorista,
+        on_delete=models.SET_NULL,
+        related_name='solicitacoes',
+        null=True,
+        blank=True
+    )
+
     titulo = models.CharField(max_length=200)
     data = models.DateTimeField(auto_now_add=True)
     descricao = models.TextField()
     atendida = models.BooleanField(default=False)
 
     def __str__(self):
-          return self.titulo
+        return self.titulo
 
 class Manutencao(models.Model):
     
