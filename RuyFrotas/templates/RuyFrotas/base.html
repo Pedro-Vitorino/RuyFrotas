@@ -992,7 +992,27 @@
 
     </div>
     <!--end::App Wrapper-->
+        <!-- Modal reutilizável para operações AJAX -->
+    <div class="modal fade"
+     id="ajaxModal"
+     tabindex="-1"
+     aria-hidden="true">
 
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+
+        <div class="modal-content" id="ajaxModalContent">
+            <!-- Conteúdo carregado via AJAX -->
+        </div>
+
+    </div>
+</div>
+
+    <!-- Notificações AJAX -->
+    <div
+      class="toast-container position-fixed top-0 end-0 p-3"
+      id="ajaxToastContainer"
+      style="z-index: 1100;"
+    ></div>
 
     <!--begin::Script-->
 
@@ -1017,6 +1037,8 @@
     <!-- AdminLTE -->
     <script src="{% static 'RuyFrotas/assets/js/adminlte.js' %}"></script>
 
+    <!-- Sistema AJAX -->
+    <script src="{% static 'RuyFrotas/js/ajax-crud.js' %}"></script>
 
     <!--begin::OverlayScrollbars Configure-->
     <script>

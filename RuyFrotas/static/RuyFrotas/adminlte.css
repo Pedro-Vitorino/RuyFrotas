@@ -16034,4 +16034,26 @@ fieldset legend {
   }
 }
 
+#ajaxModal .modal-dialog {
+    max-height: calc(100vh - 2rem);
+}
+
+#ajaxModal .modal-content {
+    max-height: calc(100vh - 2rem);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#ajaxModal .modal-header,
+#ajaxModal .modal-footer {
+    flex-shrink: 0;
+}
+
+#ajaxModal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
 /*# sourceMappingURL=adminlte.css.map */

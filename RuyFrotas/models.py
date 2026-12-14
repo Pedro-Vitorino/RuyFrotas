@@ -69,6 +69,7 @@ class Motorista(models.Model):
 
     def __str__(self):
         return self.nome
+    
 class Veiculo(models.Model):
     STATUS = [
         ('FUNCIONANDO', 'Funcionando'),

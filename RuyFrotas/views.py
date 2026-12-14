@@ -16,6 +16,9 @@ from django.utils import timezone
 
 from functools import wraps
 
+from django.http import JsonResponse
+from django.template.loader import render_to_string
+
 @login_required
 @login_required
 def index(request):
@@ -263,12 +266,12 @@ def cadastrar_administrador(request):
 
 
 ## CADASTRO 
+
 @admin_required
 @transaction.atomic
 def cadastrar_motorista(request):
 
     if request.method == 'POST':
-
         usuario_form = FormsUsuario(request.POST)
 
         motorista_formset = MotoristaFormSet(
@@ -276,14 +279,17 @@ def cadastrar_motorista(request):
             request.FILES
         )
 
-        if (
-            usuario_form.is_valid()
-            and motorista_formset.is_valid()
-        ):
+        if usuario_form.is_valid() and motorista_formset.is_valid():
             usuario = usuario_form.save()
 
             motorista_formset.instance = usuario
             motorista_formset.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Motorista cadastrado com sucesso!'
+                })
 
             messages.success(
                 request,
@@ -293,20 +299,43 @@ def cadastrar_motorista(request):
             return redirect('motoristas')
 
     else:
-
         usuario_form = FormsUsuario()
         motorista_formset = MotoristaFormSet()
+
+    contexto = {
+        'usuario_form': usuario_form,
+        'motorista_formset': motorista_formset,
+        'edicao': False,
+        'form_action': request.path,
+    }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+
+        if request.method == 'POST':
+            html = render_to_string(
+                'RuyFrotas/partials/form_motorista.html',
+                contexto,
+                request=request
+            )
+
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            'RuyFrotas/partials/form_motorista.html',
+            contexto
+        )
 
     return render(
         request,
         'RuyFrotas/cadastro_motorista.html',
-        {
-            'usuario_form': usuario_form,
-            'motorista_formset': motorista_formset,
-            'edicao': False,
-        }
+        contexto
     )
 
+    
 ## LOGIN E LOGOUT
 def login_usuario(request):
     if request.user.is_authenticated:
@@ -438,11 +467,22 @@ def motoristas(request):
     pagina = request.GET.get('page')
     motoristas = paginator.get_page(pagina)
 
-    context = {
-        "motoristas": motoristas,
+    contexto = {
+        "motoristas": motoristas
     }
-    return render(request,"RuyFrotas/motoristas.html", context)    
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            'RuyFrotas/partials/lista_motoristas.html',
+            contexto
+        )
+
+    return render(
+        request,
+        "RuyFrotas/motoristas.html",
+        contexto
+    )
 
 @admin_required
 @transaction.atomic
@@ -465,6 +505,12 @@ def editar_motoristas(request, id_motorista):
 
             form.save()
 
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Motorista editado com sucesso!'
+                })
+
             messages.success(
                 request,
                 'Motorista editado com sucesso!'
@@ -478,14 +524,39 @@ def editar_motoristas(request, id_motorista):
             instance=motorista
         )
 
+    contexto = {
+        'form': form,
+        'motorista': motorista,
+        'edicao': True,
+        'form_action': request.path,
+    }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+
+        if request.method == 'POST':
+            html = render_to_string(
+                'RuyFrotas/partials/form_motorista.html',
+                contexto,
+                request=request
+            )
+
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            'RuyFrotas/partials/form_motorista.html',
+            contexto
+        )
+
     return render(
         request,
         'RuyFrotas/motorista_editar.html',
-        {
-            'form': form,
-            'motorista': motorista,
-        }
+        contexto
     )
+
 
 
 @admin_required
@@ -502,12 +573,20 @@ def remover_motoristas(request, id_motorista):
     motorista.delete()
     usuario.delete()
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({
+            'success': True,
+            'message': 'Motorista removido com sucesso!'
+        })
+
     messages.success(
         request,
-        'Motorista e conta removidos com sucesso!'
+        'Motorista removido com sucesso!'
     )
 
     return redirect('motoristas')
+
+
 
 @admin_required
 def ver_motoristas(request, id_motorista):

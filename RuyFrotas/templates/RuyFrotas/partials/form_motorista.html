@@ -1,0 +1,211 @@
+
+{% load crispy_forms_tags %}
+
+<form method="POST"
+      action="{{ form_action }}"
+      enctype="multipart/form-data"
+      data-ajax-form
+      data-list-url="{% url 'motoristas' %}"
+      data-list-target="#listaMotoristas">
+
+    {% csrf_token %}
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            {% if edicao %}
+                Editar motorista
+            {% else %}
+                Cadastrar motorista
+            {% endif %}
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Fechar">
+        </button>
+    </div>
+
+    <div class="modal-body">
+
+        {% if not edicao %}
+            <h5 class="mb-3">Dados de acesso</h5>
+
+            <div class="row">
+                <div class="col-md-6">
+                    {{ usuario_form.username|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ usuario_form.email|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ usuario_form.password|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ usuario_form.password_confirm|as_crispy_field }}
+                </div>
+            </div>
+
+            <hr class="my-4">
+        {% endif %}
+
+        {% if edicao %}
+            {% with form as motorista_form %}
+                <h5 class="mb-3">Identificação</h5>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Foto do motorista</label>
+
+                        <div class="mb-2">
+                            <img
+                                src="{% if motorista_form.instance.foto %}{{ motorista_form.instance.foto.url }}{% else %}/media/defaults/default.png{% endif %}"
+                                id="previewFoto"
+                                class="img-thumbnail"
+                                style="width: 130px; height: 130px; object-fit: cover;"
+                                alt="Prévia da foto do motorista"
+                            >
+                        </div>
+
+                        {{ motorista_form.foto|as_crispy_field }}
+                    </div>
+                    <div class="col-md-5">
+                        {{ motorista_form.nome|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ motorista_form.matricula|as_crispy_field }}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Documentação</h5>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        {{ motorista_form.cpf|as_crispy_field }}
+                    </div>
+                    <div class="col-md-5">
+                        {{ motorista_form.num_cnh|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ motorista_form.tipo_cnh|as_crispy_field }}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Informações pessoais</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ motorista_form.tipo_sangue|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ motorista_form.ingresso|as_crispy_field }}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Contato</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ motorista_form.email|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ motorista_form.cel|as_crispy_field }}
+                    </div>
+                    <div class="col-12">
+                        {{ motorista_form.endereco|as_crispy_field }}
+                    </div>
+                </div>
+            {% endwith %}
+
+        {% else %}
+
+            {% for motorista_form in motorista_formset %}
+                <h5 class="mb-3">Identificação</h5>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        {{ motorista_form.foto|as_crispy_field }}
+                    </div>
+                    <div class="col-md-5">
+                        {{ motorista_form.nome|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ motorista_form.matricula|as_crispy_field }}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Documentação</h5>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        {{ motorista_form.cpf|as_crispy_field }}
+                    </div>
+                    <div class="col-md-5">
+                        {{ motorista_form.num_cnh|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ motorista_form.tipo_cnh|as_crispy_field }}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Informações pessoais</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ motorista_form.tipo_sangue|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ motorista_form.ingresso|as_crispy_field }}
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Contato</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ motorista_form.email|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ motorista_form.cel|as_crispy_field }}
+                    </div>
+                    <div class="col-12">
+                        {{ motorista_form.endereco|as_crispy_field }}
+                    </div>
+                </div>
+            {% endfor %}
+
+            {{ motorista_formset.management_form }}
+
+        {% endif %}
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+            {% if edicao %}
+                Salvar alterações
+            {% else %}
+                Cadastrar motorista
+            {% endif %}
+        </button>
+    </div>
+
+</form>

@@ -23,18 +23,19 @@ Usuario = get_user_model()
 # USUÁRIO
 # =========================
 
+
 class FormsUsuario(forms.ModelForm):
 
     password = forms.CharField(
         label='Senha',
         widget=forms.PasswordInput,
-        required=True
+        required=False
     )
 
     password_confirm = forms.CharField(
         label='Confirmar senha',
         widget=forms.PasswordInput,
-        required=True
+        required=False
     )
 
     class Meta:
@@ -45,6 +46,16 @@ class FormsUsuario(forms.ModelForm):
             'password',
             'password_confirm',
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            self.fields['password'].required = False
+            self.fields['password_confirm'].required = False
+        else:
+            self.fields['password'].required = True
+            self.fields['password_confirm'].required = True
 
     def clean(self):
         cleaned_data = super().clean()
@@ -58,6 +69,12 @@ class FormsUsuario(forms.ModelForm):
                 'As senhas não coincidem.'
             )
 
+        if password and not password_confirm:
+            self.add_error(
+                'password_confirm',
+                'Confirme a nova senha.'
+            )
+
         return cleaned_data
 
     def save(self, commit=True):
@@ -68,7 +85,8 @@ class FormsUsuario(forms.ModelForm):
         if password:
             usuario.set_password(password)
 
-        usuario.tipo = 'MOTORISTA'
+        if not usuario.pk:
+            usuario.tipo = 'MOTORISTA'
 
         if commit:
             usuario.save()
@@ -161,31 +179,171 @@ class FormsAdministrador(forms.ModelForm):
 # MOTORISTA
 # =========================
 
-class FormsMotorista(forms.ModelForm):
+
+class MotoristaFormBase(forms.ModelForm):
+    cpf = forms.CharField(
+        max_length=14,
+        label='CPF',
+        widget=forms.TextInput(attrs={
+            'placeholder': '000.000.000-00',
+            'maxlength': '14',
+            'inputmode': 'numeric',
+            'data-cpf': 'true',
+        })
+    )
+
     class Meta:
         model = Motorista
         exclude = ['usuario']
         widgets = {
+            'cpf': forms.TextInput(attrs={
+                'placeholder': '000.000.000-00',
+                'maxlength': '14',
+                'inputmode': 'numeric',
+                'data-cpf': 'true',
+            }),
             'ingresso': forms.DateInput(
                 format='%Y-%m-%d',
-                attrs={
-                    'type': 'date',
-                }
+                attrs={'type': 'date'}
             ),
+             'cel': forms.TextInput(attrs={
+            'placeholder': '(84) 99999-9999',
+            'maxlength': '15',
+            'inputmode': 'numeric',
+            'data-cel': 'true',
+            }),
         }
 
-class FormsMotoristaAdmin(forms.ModelForm):
-    class Meta:
-        model = Motorista
-        exclude = ['usuario']
-        widgets = {
-            'ingresso': forms.DateInput(
-                format='%Y-%m-%d',
-                attrs={
-                    'type': 'date',
-                }
-            ),
-        }
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['cpf'].widget.attrs.update({
+            'placeholder': '000.000.000-00',
+            'maxlength': '14',
+            'inputmode': 'numeric',
+            'data-cpf': 'true',
+        })
+
+        for campo in self.fields.values():
+            if isinstance(campo.widget, forms.Select):
+                campo.widget.attrs['class'] = 'form-select'
+            else:
+                campo.widget.attrs['class'] = 'form-control'
+
+    
+    
+    def clean_cpf(self):
+        cpf = ''.join(filter(str.isdigit, self.cleaned_data['cpf']))
+
+        if len(cpf) != 11:
+            raise forms.ValidationError(
+                'O CPF deve possuir 11 dígitos.'
+            )
+
+        if cpf == cpf[0] * 11:
+            raise forms.ValidationError(
+                'Informe um CPF válido.'
+            )
+
+        numeros = [int(digito) for digito in cpf]
+
+        # Primeiro dígito verificador
+        soma = sum(
+            numeros[i] * (10 - i)
+            for i in range(9)
+        )
+
+        resto = (soma * 10) % 11
+        primeiro_digito = 0 if resto == 10 else resto
+
+        if primeiro_digito != numeros[9]:
+            raise forms.ValidationError(
+                'CPF inválido. Verifique os números digitados.'
+            )
+
+        # Segundo dígito verificador
+        soma = sum(
+            numeros[i] * (11 - i)
+            for i in range(10)
+        )
+
+        resto = (soma * 10) % 11
+        segundo_digito = 0 if resto == 10 else resto
+
+        if segundo_digito != numeros[10]:
+            raise forms.ValidationError(
+                'CPF inválido. Verifique os números digitados.'
+            )
+
+        return cpf
+
+
+    def clean_cel(self):
+        cel = self.cleaned_data['cel']
+        cel = ''.join(filter(str.isdigit, cel))
+
+        if len(cel) not in (10, 11):
+            raise forms.ValidationError(
+                'Informe um telefone com DDD e número válido.'
+            )
+
+        return cel
+
+    
+    def clean_num_cnh(self):
+        cnh = ''.join(
+            filter(str.isdigit, self.cleaned_data['num_cnh'])
+        )
+
+        if len(cnh) != 11:
+            raise forms.ValidationError(
+                'O número da CNH deve possuir 11 dígitos.'
+            )
+
+        if cnh == cnh[0] * 11:
+            raise forms.ValidationError(
+                'Informe um número de CNH válido.'
+            )
+
+        numeros = [int(digito) for digito in cnh]
+
+        # Primeiro dígito verificador
+        soma = sum(
+            numeros[i] * (9 - i)
+            for i in range(9)
+        )
+
+        primeiro = soma % 11
+
+        if primeiro == 10:
+            primeiro = 0
+
+        # Segundo dígito verificador
+        soma = sum(
+            numeros[i] * (i + 1)
+            for i in range(9)
+        )
+
+        segundo = soma % 11
+
+        if segundo == 10:
+            segundo = 0
+
+        if primeiro != numeros[9] or segundo != numeros[10]:
+            raise forms.ValidationError(
+                'Número de CNH inválido. Verifique os números digitados.'
+            )
+
+        return cnh
+
+
+
+class FormsMotorista(MotoristaFormBase):
+    pass
+
+
+class FormsMotoristaAdmin(MotoristaFormBase):
+    pass
 
 
 MotoristaFormSet = inlineformset_factory(
