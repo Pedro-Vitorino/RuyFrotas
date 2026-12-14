@@ -421,6 +421,7 @@ class FormsVeiculo(forms.ModelForm):
 # ROTA
 # =========================
 
+
 class FormsRota(forms.ModelForm):
 
     horas = forms.IntegerField(
@@ -460,10 +461,13 @@ class FormsRota(forms.ModelForm):
             "destino"
         ]
 
+        widgets = {
+            "motoristas": forms.CheckboxSelectMultiple()
+        }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Recupera a duração ao editar uma rota
         if self.instance and self.instance.pk:
             duracao = self.instance.duracao or timedelta()
 
@@ -479,18 +483,13 @@ class FormsRota(forms.ModelForm):
         horas = self.cleaned_data["horas"]
         minutos = self.cleaned_data["minutos"]
 
-        # Converte horas e minutos para DurationField
-        rota.duracao = timedelta(
-            hours=horas,
-            minutes=minutos
-        )
+        rota.duracao = timedelta(hours=horas, minutes=minutos)
 
         if commit:
             rota.save()
             self.save_m2m()
 
         return rota
-
 
 # =========================
 # SOLICITAÇÃO

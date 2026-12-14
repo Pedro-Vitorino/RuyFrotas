@@ -686,23 +686,61 @@ def rotas(request):
     context = {
         "rotas": rotas,
     }
-    return render(request,"RuyFrotas/rotas.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/lista_rotas.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/rotas.html", context)
 
 @admin_required
 def nova_rota(request):
     if request.method == "POST":
-        form = FormsRota(request.POST, request.FILES)
+        form = FormsRota(request.POST)
+
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Rota cadastrada com sucesso!'
+                })
+
             messages.success(request, 'Rota cadastrada com sucesso!')
             return redirect("rotas")
+
     else:
         form = FormsRota()
 
     context = {
         "form": form,
+        "edicao": False,
+        "form_action": request.path,
     }
-    return render(request,"RuyFrotas/rotas_editar.html", context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        if request.method == "POST":
+            html = render_to_string(
+                "RuyFrotas/partials/form_rota.html",
+                context,
+                request=request
+            )
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            "RuyFrotas/partials/form_rota.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/rotas_editar.html", context)
 
 @admin_required
 def ver_rotas(request, id_rotas):
@@ -714,33 +752,68 @@ def ver_rotas(request, id_rotas):
 @admin_required
 def remover_rotas(request, id_rotas):
     if request.method == "POST":
-        rotas = get_object_or_404(Rota, id=id_rotas)
-        rotas.delete()
+        rota = get_object_or_404(Rota, id=id_rotas)
+        rota.delete()
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'message': 'Rota removida com sucesso!'
+            })
+
         messages.success(request, 'Rota removida com sucesso!')
         return redirect("rotas")
-    else:
-        return render(request, "RuyFrotas/rotas_remover.html")
 
+    return redirect("rotas")
 
 @admin_required
 def editar_rotas(request, id_rotas):
     rota = get_object_or_404(Rota, id=id_rotas)
+
     if request.method == "POST":
-        form = FormsRota(request.POST, request.FILES, instance=rota)
+        form = FormsRota(request.POST, instance=rota)
 
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Rota editada com sucesso!'
+                })
+
             messages.success(request, 'Rota editada com sucesso!')
             return redirect("rotas")
-            
+
     else:
-        form = FormsRota(instance= rota)
+        form = FormsRota(instance=rota)
 
     context = {
         "form": form,
+        "rota": rota,
+        "edicao": True,
+        "form_action": request.path,
     }
-    return render(request, "RuyFrotas/rotas_editar.html", context)
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        if request.method == "POST":
+            html = render_to_string(
+                "RuyFrotas/partials/form_rota.html",
+                context,
+                request=request
+            )
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            "RuyFrotas/partials/form_rota.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/rotas_editar.html", context)
 ## SOLICITAÇÕES
 @admin_required
 def solicitacoes(request):
