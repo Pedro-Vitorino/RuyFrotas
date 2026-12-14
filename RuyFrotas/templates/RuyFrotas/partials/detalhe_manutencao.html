@@ -1,0 +1,26 @@
+
+<div class="modal-header">
+    <h5 class="modal-title">{{ manutencao.titulo }}</h5>
+
+    <button type="button" class="btn-close"
+            data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <p><strong>ID:</strong> {{ manutencao.id }}</p>
+    <p><strong>Veículo:</strong> {{ manutencao.veiculo }}</p>
+    <p><strong>Título:</strong> {{ manutencao.titulo }}</p>
+    <p><strong>Data:</strong> {{ manutencao.data|date:"d/m/Y H:i" }}</p>
+    <p><strong>Gasto:</strong> R$ {{ manutencao.gasto|floatformat:2 }}</p>
+
+    <p>
+        <strong>Atendida:</strong>
+        {% if manutencao.atendida %}
+            <span class="text-success">Sim</span>
+        {% else %}
+            <span class="text-danger">Não</span>
+        {% endif %}
+    </p>
+
+    <p><strong>Descrição:</strong> {{ manutencao.descricao }}</p>
+</div>

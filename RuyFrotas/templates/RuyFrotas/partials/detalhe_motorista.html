@@ -1,0 +1,35 @@
+
+<div class="modal-header">
+    <h5 class="modal-title">{{ motorista.nome }}</h5>
+
+    <button type="button" class="btn-close"
+            data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <div class="row">
+        <div class="col-md-4 text-center mb-3">
+            {% if motorista.foto %}
+                <img src="{{ motorista.foto.url }}"
+                     alt="Foto de {{ motorista.nome }}"
+                     class="img-fluid rounded"
+                     style="max-height: 220px; object-fit: cover;">
+            {% else %}
+                <p class="text-muted">Sem foto cadastrada.</p>
+            {% endif %}
+        </div>
+
+        <div class="col-md-8">
+            <p><strong>Nome:</strong> {{ motorista.nome }}</p>
+            <p><strong>Matrícula:</strong> {{ motorista.matricula }}</p>
+            <p><strong>CPF:</strong> {{ motorista.cpf }}</p>
+            <p><strong>Número da CNH:</strong> {{ motorista.num_cnh }}</p>
+            <p><strong>Categoria da CNH:</strong> {{ motorista.get_tipo_cnh_display }}</p>
+            <p><strong>Tipo sanguíneo:</strong> {{ motorista.get_tipo_sangue_display }}</p>
+            <p><strong>E-mail:</strong> {{ motorista.email }}</p>
+            <p><strong>Celular:</strong> {{ motorista.cel }}</p>
+            <p><strong>Endereço:</strong> {{ motorista.endereco }}</p>
+            <p><strong>Data de ingresso:</strong> {{ motorista.ingresso|date:"d/m/Y" }}</p>
+        </div>
+    </div>
+</div>

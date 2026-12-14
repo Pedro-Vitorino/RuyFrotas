@@ -1,0 +1,42 @@
+
+<div class="modal-header">
+    <h5 class="modal-title">{{ veiculo.apelido }}</h5>
+
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+    <div class="text-center mb-3">
+        {% if veiculo.foto %}
+            <img
+                src="{{ veiculo.foto.url }}"
+                alt="Foto de {{ veiculo.apelido }}"
+                class="img-fluid rounded"
+                style="max-height: 220px; object-fit: contain;"
+            >
+        {% else %}
+            <p class="text-muted">Nenhuma foto cadastrada.</p>
+        {% endif %}
+    </div>
+
+    <p><strong>Placa:</strong> {{ veiculo.placa }}</p>
+    <p><strong>Marca:</strong> {{ veiculo.marca }}</p>
+    <p><strong>Ano:</strong> {{ veiculo.ano }}</p>
+    <p><strong>Cor:</strong> {{ veiculo.cor }}</p>
+    <p><strong>Combustível:</strong> {{ veiculo.get_tipo_combustivel_display }}</p>
+    <p><strong>Câmbio:</strong> {{ veiculo.get_tipo_cambio_display }}</p>
+    <p><strong>Quilometragem:</strong> {{ veiculo.quilometragem }}</p>
+    <p><strong>Capacidade:</strong> {{ veiculo.capacidade }}</p>
+    <p><strong>Status:</strong> {{ veiculo.get_status_display }}</p>
+    <p><strong>Observação:</strong> {{ veiculo.observacao }}</p>
+
+    <p>
+        <strong>Motoristas:</strong>
+        {% for motorista in veiculo.motoristas.all %}
+            {{ motorista.nome }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            Nenhum motorista cadastrado.
+        {% endfor %}
+    </p>
+</div>

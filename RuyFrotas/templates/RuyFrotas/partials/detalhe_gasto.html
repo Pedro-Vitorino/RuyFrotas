@@ -1,0 +1,16 @@
+
+<div class="modal-header">
+    <h5 class="modal-title">{{ gasto.titulo }}</h5>
+    <button type="button" class="btn-close"
+            data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <p><strong>ID:</strong> {{ gasto.id }}</p>
+    <p><strong>Título:</strong> {{ gasto.titulo }}</p>
+    <p><strong>Veículo:</strong> {{ gasto.veiculo }}</p>
+    <p><strong>Setor:</strong> {{ gasto.setor }}</p>
+    <p><strong>Data:</strong> {{ gasto.data|date:"d/m/Y H:i" }}</p>
+    <p><strong>Valor:</strong> R$ {{ gasto.valor|floatformat:2 }}</p>
+    <p><strong>Descrição:</strong> {{ gasto.descricao }}</p>
+</div>

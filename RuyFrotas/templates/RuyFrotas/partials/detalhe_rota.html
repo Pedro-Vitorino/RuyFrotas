@@ -1,0 +1,23 @@
+
+<div class="modal-header">
+    <h5 class="modal-title">{{ rota.nome }}</h5>
+
+    <button type="button" class="btn-close"
+            data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+    <p><strong>Nome:</strong> {{ rota.nome }}</p>
+    <p><strong>Origem:</strong> {{ rota.origem }}</p>
+    <p><strong>Destino:</strong> {{ rota.destino }}</p>
+    <p><strong>Duração:</strong> {{ rota.duracao }}</p>
+
+    <p>
+        <strong>Motoristas:</strong>
+        {% for motorista in rota.motoristas.all %}
+            {{ motorista.nome }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            Nenhum motorista cadastrado.
+        {% endfor %}
+    </p>
+</div>

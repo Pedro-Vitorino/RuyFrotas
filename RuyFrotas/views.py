@@ -465,8 +465,15 @@ def ver_veiculos(request, id_veiculo):
     context = {
         "veiculo": get_object_or_404(Veiculo, id=id_veiculo),
     }
-    return render(request, "RuyFrotas/veiculo_ver.html", context)
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/detalhe_veiculo.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/veiculo_ver.html", context)
 
 @admin_required
 def editar_veiculos(request, id_veiculo):
@@ -671,8 +678,15 @@ def ver_motoristas(request, id_motorista):
     context = {
         "motorista": get_object_or_404(Motorista, id=id_motorista),
     }
-    return render(request, "RuyFrotas/motorista_ver.html", context)
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/detalhe_motorista.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/motorista_ver.html", context)
 
 ## ROTAS
 @admin_required
@@ -747,6 +761,14 @@ def ver_rotas(request, id_rotas):
     context = {
         "rota": get_object_or_404(Rota, id=id_rotas),
     }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/detalhe_rota.html",
+            context
+        )
+
     return render(request, "RuyFrotas/rota_ver.html", context)
 
 @admin_required
@@ -886,9 +908,24 @@ def minhas_solicitacoes(request):
 @admin_required
 def ver_solicitacao(request, id_solicitacao):
     context = {
-        "solicitacao": get_object_or_404(Solicitacao, id=id_solicitacao),
+        "solicitacao": get_object_or_404(
+            Solicitacao,
+            id=id_solicitacao
+        ),
     }
-    return render(request, "RuyFrotas/solicitacao_ver.html", context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/detalhe_solicitacao.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/solicitacao_ver.html",
+        context
+    )
 
 @admin_required
 def remover_solicitacao(request, id_solicitacao):
@@ -963,9 +1000,24 @@ def nova_manutencao(request):
 @admin_required
 def ver_manutencoes(request, id_manutencao):
     context = {
-        "manutencao": get_object_or_404(Manutencao, id=id_manutencao),
+        "manutencao": get_object_or_404(
+            Manutencao,
+            id=id_manutencao
+        ),
     }
-    return render(request, "RuyFrotas/manutencao_ver.html", context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/detalhe_manutencao.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/manutencao_ver.html",
+        context
+    )
 
 @admin_required
 def remover_manutencoes(request, id_manutencao):
@@ -1027,12 +1079,22 @@ def novo_gasto(request):
     }
     return render(request,"RuyFrotas/gasto_editar.html",context)
 
+
 @admin_required
 def ver_gastos(request, id_gastos):
     context = {
         "gasto": get_object_or_404(Gasto, id=id_gastos),
     }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/detalhe_gasto.html",
+            context
+        )
+
     return render(request, "RuyFrotas/gasto_ver.html", context)
+
 
 @admin_required
 def remover_gastos(request, id_gastos):
