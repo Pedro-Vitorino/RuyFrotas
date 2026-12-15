@@ -1,9 +1,10 @@
+
 {% extends "RuyFrotas/base.html" %}
 {% load static %}
 
 {% block "title" %}Solicitações{% endblock %}
 
-{% block nav_solicitacoes %} active{% endblock %}
+{% block nav_solicitacoes %}active{% endblock %}
 
 {% block conteudo %}
 <main class="app-main">
@@ -36,13 +37,20 @@
     <!-- Conteúdo -->
     <div class="app-content">
         <div class="container-fluid">
-            <a href="{% url 'nova_solicitacao' %}" class="btn btn-primary btn-md mb-3">Nova Solicitação</a>
+
+            <a href="{% url 'nova_solicitacao' %}"
+               class="btn btn-primary btn-md mb-3"
+               data-ajax-modal>
+                Nova Solicitação
+            </a>
+
             <div class="card">
 
                 <div class="card-header">
                     <h3 class="card-title mb-0">Lista de solicitações</h3>
                 </div>
 
+<<<<<<< HEAD
                 <div class="card-body p-0">
 
                     <div class="table-responsive">
@@ -127,35 +135,12 @@
 
                         </table>
                     </div>
+=======
+                <div class="card-body p-0" id="listaSolicitacoes">
+                    {% include "RuyFrotas/partials/lista_solicitacoes.html" %}
+>>>>>>> 288824ebd18df1c3d0135debe878444a3b89afa2
                 </div>
-                <!-- Paginação -->
-                <div class="card-footer clearfix">
-                    <span class="text-muted">
-                        Página {{ solicitacoes.number }} de {{ solicitacoes.paginator.num_pages }}
-                    </span>
 
-                    <ul class="pagination pagination-sm m-0 float-end">
-
-                        {% if solicitacoes.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page=1">Primeira</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ solicitacoes.previous_page_number }}">Anterior</a>
-                        </li>
-                        {% endif %}
-
-                        {% if solicitacoes.has_next %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ solicitacoes.next_page_number }}">Próxima</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ solicitacoes.paginator.num_pages }}">Última</a>
-                        </li>
-                        {% endif %}
-
-                    </ul>
-                </div>
             </div>
 
         </div>

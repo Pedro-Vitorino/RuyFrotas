@@ -52,23 +52,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     // Exibir notificação
     const notificar = (mensagem, tipo = "success") => {
-        const toast = document.createElement("div");
+    const toast = document.createElement("div");
 
-        toast.className = `toast text-bg-${tipo} border-0`;
-        toast.innerHTML = `
-            <div class="d-flex">
-                <div class="toast-body">${mensagem}</div>
-                <button class="btn-close btn-close-white me-2 m-auto"
-                    data-bs-dismiss="toast"></button>
+    toast.className = `toast border-0 bg-light text-dark shadow`;
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                ${mensagem}
             </div>
-        `;
+            <button class="btn-close me-2 m-auto"
+                data-bs-dismiss="toast"></button>
+        </div>
+    `;
 
-        toastContainer.appendChild(toast);
+    toastContainer.appendChild(toast);
 
-        const instancia = new bootstrap.Toast(toast, { delay: 3000 });
-        toast.addEventListener("hidden.bs.toast", () => toast.remove());
-        instancia.show();
-    };
+    const instancia = new bootstrap.Toast(toast, { delay: 3000 });
+    toast.addEventListener("hidden.bs.toast", () => toast.remove());
+    instancia.show();
+};
     // Prévia da foto do motorista
     document.addEventListener("change", (event) => {
         if (!event.target.matches('input[name$="-foto"], input[name="foto"]')) return;
@@ -82,6 +85,37 @@ document.addEventListener("DOMContentLoaded", () => {
             preview.src = URL.createObjectURL(arquivo);
         }
     });
+
+    // Alterar status de solicitações
+document.addEventListener("submit", async (event) => {
+    const form = event.target.closest("[data-ajax-status]");
+    if (!form) return;
+
+    event.preventDefault();
+
+    const resposta = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json"
+        }
+    });
+
+    const dados = await resposta.json();
+
+    if (dados.success) {
+        const lista = await fetch(form.dataset.listUrl, {
+            headers: {
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        });
+
+        document.querySelector(form.dataset.listTarget).innerHTML =
+            await lista.text();
+    }
+});
+
     // Abrir conteúdo no modal
     document.addEventListener("click", async (event) => {
         const link = event.target.closest("[data-ajax-modal]");

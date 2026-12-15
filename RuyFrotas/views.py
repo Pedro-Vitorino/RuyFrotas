@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404,redirect
 from .models import Motorista, Veiculo, Rota, Solicitacao, Manutencao,Gasto, Viagem
 from django.contrib import messages
-from .forms import FormsGasto, FormsManutencao, FormsMotorista, FormsSolicitacaoMotorista, FormsRota, FormsSolicitacao, FormsUsuario, FormsVeiculo, FormsViagem,  MotoristaFormSet, FormsMotoristaAdmin, FormsMinhaConta, FormsAlterarSenha, FormsAdministrador
+from .forms import FormsGasto, FormsManutencao, FormsMotorista, FormsSolicitacaoMotorista, FormsRota, FormsSolicitacao, FormsUsuario, FormsVeiculo, FormsViagem,  MotoristaFormSet, FormsMotoristaAdmin, FormsMinhaConta, FormsAlterarSenha, FormsAdministrador, FormsSolicitacaoAdmin
 
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
@@ -253,17 +253,38 @@ def cadastrar_administrador(request):
                 'Administrador cadastrado com sucesso!'
             )
 
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({'success': True})
+
             return redirect('administradores')
+
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            html = render_to_string(
+                'RuyFrotas/partials/form_administrador.html',
+                {'form': form},
+                request=request
+            )
+
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
 
     else:
         form = FormsAdministrador()
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(
+            request,
+            'RuyFrotas/partials/form_administrador.html',
+            {'form': form}
+        )
 
     return render(
         request,
         'RuyFrotas/cadastro_administrador.html',
         {'form': form}
     )
-
 
 ## CADASTRO 
 
@@ -381,12 +402,21 @@ def administradores(request):
     pagina = request.GET.get('page')
     administradores = paginator.get_page(pagina)
 
+    context = {
+        'administradores': administradores
+    }
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(
+            request,
+            'RuyFrotas/partials/lista_administradores.html',
+            context
+        )
+
     return render(
         request,
         'RuyFrotas/administradores.html',
-        {
-            'administradores': administradores
-        }
+        context
     )
 
 ## VEÍCULOS
@@ -788,6 +818,7 @@ def remover_rotas(request, id_rotas):
 
     return redirect("rotas")
 
+
 @admin_required
 def editar_rotas(request, id_rotas):
     rota = get_object_or_404(Rota, id=id_rotas)
@@ -837,9 +868,12 @@ def editar_rotas(request, id_rotas):
 
     return render(request, "RuyFrotas/rotas_editar.html", context)
 ## SOLICITAÇÕES
+
 @admin_required
 def solicitacoes(request):
-    lista_solicitacoes = Solicitacao.objects.all().order_by('id')
+    lista_solicitacoes = Solicitacao.objects.select_related(
+        'motorista'
+    ).all().order_by('-data')
 
     paginator = Paginator(lista_solicitacoes, 10)
     pagina = request.GET.get('page')
@@ -848,46 +882,102 @@ def solicitacoes(request):
     context = {
         "solicitacoes": solicitacoes,
     }
-    return render(request,"RuyFrotas/solicitacoes.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/lista_solicitacoes.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/solicitacoes.html",
+        context
+    )
+
 
 @admin_required
 def alternar_solicitacao(request, id):
     solicitacao = get_object_or_404(Solicitacao, id=id)
 
-    solicitacao.atendida = not solicitacao.atendida
-    solicitacao.save()
+    if request.method == "POST":
+        acao = request.POST.get('acao')
 
-    return redirect('solicitacoes')
+        if acao == 'atender':
+            solicitacao.atendida = True
+
+        elif acao == 'reabrir':
+            solicitacao.atendida = False
+
+        else:
+            return redirect("solicitacoes")
+
+        solicitacao.save(update_fields=['atendida'])
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({'success': True})
+
+    return redirect("solicitacoes")
 
 @login_required
 def nova_solicitacao(request):
-    if request.user.tipo != 'MOTORISTA':
+    if request.user.tipo == 'MOTORISTA':
+        form_class = FormsSolicitacaoMotorista
+        motorista = request.user.motorista
+    elif request.user.tipo == 'ADMIN':
+        form_class = FormsSolicitacaoAdmin
+        motorista = None
+    else:
         raise PermissionDenied
 
-    motorista = request.user.motorista
-
     if request.method == "POST":
-        form = FormsSolicitacaoMotorista(request.POST)
+        form = form_class(request.POST)
 
         if form.is_valid():
             solicitacao = form.save(commit=False)
-            solicitacao.motorista = motorista
+
+            if motorista:
+                solicitacao.motorista = motorista
+
             solicitacao.save()
 
-            messages.success(
-                request,
-                'Solicitação cadastrada com sucesso!'
-            )
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Solicitação cadastrada com sucesso!'
+                })
+
+            messages.success(request, 'Solicitação cadastrada com sucesso!')
+
+            if request.user.tipo == 'ADMIN':
+                return redirect("solicitacoes")
 
             return redirect("minhas_solicitacoes")
+
     else:
-        form = FormsSolicitacaoMotorista()
+        form = form_class()
+
+    context = {
+        "form": form,
+        "edicao": False,
+        "form_action": request.path,
+    }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/form_solicitacao.html",
+            context
+        )
 
     return render(
         request,
         "RuyFrotas/solicitacao_editar.html",
-        {"form": form}
+        context
     )
+
+
 @login_required
 def minhas_solicitacoes(request):
     if request.user.tipo != 'MOTORISTA':
@@ -927,35 +1017,84 @@ def ver_solicitacao(request, id_solicitacao):
         context
     )
 
+
+
 @admin_required
 def remover_solicitacao(request, id_solicitacao):
     if request.method == "POST":
         solicitacao = get_object_or_404(Solicitacao, id=id_solicitacao)
         solicitacao.delete()
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'message': 'Solicitação removida com sucesso!'
+            })
+
         messages.success(request, 'Solicitação removida com sucesso!')
         return redirect("solicitacoes")
-    else:
-        return render(request, "RuyFrotas/solicitacao_remover.html")
+
+    return redirect("solicitacoes")
+
+
 
 
 @admin_required
 def editar_solicitacao(request, id_solicitacao):
     solicitacao = get_object_or_404(Solicitacao, id=id_solicitacao)
+
     if request.method == "POST":
-        form = FormsSolicitacao(request.POST, request.FILES, instance=solicitacao)
+        form = FormsSolicitacaoAdmin(
+            request.POST,
+            instance=solicitacao
+        )
 
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Solicitação editada com sucesso!'
+                })
+
             messages.success(request, 'Solicitação editada com sucesso!')
             return redirect("solicitacoes")
-            
+
     else:
-        form = FormsSolicitacao(instance= solicitacao)
+        form = FormsSolicitacaoAdmin(instance=solicitacao)
 
     context = {
         "form": form,
+        "solicitacao": solicitacao,
+        "edicao": True,
+        "form_action": request.path,
     }
-    return render(request, "RuyFrotas/solicitacao_editar.html", context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        if request.method == "POST":
+            html = render_to_string(
+                "RuyFrotas/partials/form_solicitacao.html",
+                context,
+                request=request
+            )
+
+            return JsonResponse({
+                'success': False,
+                'html': html
+            })
+
+        return render(
+            request,
+            "RuyFrotas/partials/form_solicitacao.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/solicitacao_editar.html",
+        context
+    )
 
 ## MANUTENÇÕES
 @admin_required
@@ -969,14 +1108,22 @@ def manutencoes(request):
     context = {
         "manutencoes": manutencoes,
     }
-    return render(request,"RuyFrotas/manutencoes.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(request, "RuyFrotas/partials/lista_manutencoes.html", context)
+
+    return render(request, "RuyFrotas/manutencoes.html", context)
 
 @admin_required
 def alternar_manutencao(request, id):
     manutencao = get_object_or_404(Manutencao, id=id)
 
-    manutencao.atendida = not manutencao.atendida
-    manutencao.save()
+    if request.method == "POST":
+        manutencao.atendida = not manutencao.atendida
+        manutencao.save(update_fields=['atendida'])
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({'success': True})
 
     return redirect('manutencoes')
 
@@ -984,18 +1131,39 @@ def alternar_manutencao(request, id):
 def nova_manutencao(request):
     if request.method == "POST":
         form = FormsManutencao(request.POST, request.FILES)
+
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Manutenção cadastrada com sucesso!'
+                })
+
             messages.success(request, 'Manutenção cadastrada com sucesso!')
             return redirect('manutencoes')
+
     else:
         form = FormsManutencao()
 
     context = {
         "form": form,
+        "form_action": request.path,
     }
-    return render(request,"RuyFrotas/manutencao_editar.html", context)
 
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return render(
+                request,
+                "RuyFrotas/partials/form_manutencao.html",
+                context
+            )
+    
+    return render(
+            request,
+            "RuyFrotas/manutencao_editar.html",
+            context
+        )
     
 @admin_required
 def ver_manutencoes(request, id_manutencao):
@@ -1020,36 +1188,72 @@ def ver_manutencoes(request, id_manutencao):
     )
 
 @admin_required
+
 def remover_manutencoes(request, id_manutencao):
     if request.method == "POST":
         manutencao = get_object_or_404(Manutencao, id=id_manutencao)
         manutencao.delete()
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'message': 'Manutenção removida com sucesso!'
+            })
+
         messages.success(request, 'Manutenção removida com sucesso!')
-        return redirect('manutencoes')
-    else:
-        return render(request, "RuyFrotas/manutencao_remover.html")
+        return redirect("mantuencoes")
+
+    return redirect("manutencoes")
 
 
 @admin_required
 def editar_manutencao(request, id_manutencao):
     manutencao = get_object_or_404(Manutencao, id=id_manutencao)
+
     if request.method == "POST":
-        form = FormsManutencao(request.POST, request.FILES, instance=manutencao)
+        form = FormsManutencao(
+            request.POST,
+            request.FILES,
+            instance=manutencao
+        )
 
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Manutenção editada com sucesso!'
+                })
+
             messages.success(request, 'Manutenção editada com sucesso!')
             return redirect('manutencoes')
-            
+
     else:
-        form = FormsManutencao(instance= manutencao)
+        form = FormsManutencao(instance=manutencao)
 
     context = {
         "form": form,
+        "form_action": request.path,
+        "manutencao": manutencao,
     }
-    return render(request, "RuyFrotas/manutencao_editar.html", context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return render(
+                    request,
+                    "RuyFrotas/partials/form_manutencao.html",
+                    context
+                )
+        
+    return render(
+                request,
+                "RuyFrotas/manutencao_editar.html",
+                context
+            )
 
 ## GASTOS
+## GASTOS
+
 @admin_required
 def gastos(request):
     lista_gastos = Gasto.objects.all().order_by('id')
@@ -1061,23 +1265,100 @@ def gastos(request):
     context = {
         "gastos": gastos,
     }
-    return render(request,"RuyFrotas/gastos.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/lista_gastos.html",
+            context
+        )
+
+    return render(request, "RuyFrotas/gastos.html", context)
+
 
 @admin_required
 def novo_gasto(request):
     if request.method == "POST":
         form = FormsGasto(request.POST, request.FILES)
+
         if form.is_valid():
             form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Gasto cadastrado com sucesso!'
+                })
+
             messages.success(request, 'Gasto cadastrado com sucesso!')
-            return redirect("gastos")
+            return redirect('gastos')
+
     else:
         form = FormsGasto()
 
     context = {
         "form": form,
+        "form_action": request.path,
     }
-    return render(request,"RuyFrotas/gasto_editar.html",context)
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/form_gasto.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/gasto_editar.html",
+        context
+    )
+
+
+@admin_required
+def editar_gastos(request, id_gastos):
+    gasto = get_object_or_404(Gasto, id=id_gastos)
+
+    if request.method == "POST":
+        form = FormsGasto(
+            request.POST,
+            request.FILES,
+            instance=gasto
+        )
+
+        if form.is_valid():
+            form.save()
+
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Gasto editado com sucesso!'
+                })
+
+            messages.success(request, 'Gasto editado com sucesso!')
+            return redirect('gastos')
+
+    else:
+        form = FormsGasto(instance=gasto)
+
+    context = {
+        "form": form,
+        "form_action": request.path,
+        "gasto": gasto,
+    }
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return render(
+            request,
+            "RuyFrotas/partials/form_gasto.html",
+            context
+        )
+
+    return render(
+        request,
+        "RuyFrotas/gasto_editar.html",
+        context
+    )
 
 
 @admin_required
@@ -1099,29 +1380,17 @@ def ver_gastos(request, id_gastos):
 @admin_required
 def remover_gastos(request, id_gastos):
     if request.method == "POST":
-        gastos = get_object_or_404(Gasto, id=id_gastos)
-        gastos.delete()
+        gasto = get_object_or_404(Gasto, id=id_gastos)
+        gasto.delete()
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'message': 'Gasto removido com sucesso!'
+            })
+
         messages.success(request, 'Gasto removido com sucesso!')
-        return redirect("gastos")
-    else:
-        return render(request, "RuyFrotas/gasto_remover.html")
+        return redirect('gastos')
 
+    return redirect('gastos')
 
-@admin_required
-def editar_gastos(request, id_gastos):
-    gasto = get_object_or_404(Gasto, id=id_gastos)
-    if request.method == "POST":
-        form = FormsGasto(request.POST, request.FILES, instance=gasto)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Gastos editados com sucesso!')
-            return redirect("gastos")
-            
-    else:
-        form = FormsGasto(instance= gasto)
-
-    context = {
-        "form": form,
-    }
-    return render(request, "RuyFrotas/gasto_editar.html", context)

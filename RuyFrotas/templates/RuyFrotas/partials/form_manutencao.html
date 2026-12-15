@@ -1,0 +1,83 @@
+{% load crispy_forms_tags %}
+
+<form method="POST"
+      action="{{ form_action }}"
+      data-ajax-form
+      data-list-url="{% url 'manutencoes' %}"
+      data-list-target="#listaManutencoes">
+
+    {% csrf_token %}
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            {% if edicao %}Editar manutenção{% else %}Cadastrar manutenção{% endif %}
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Fechar">
+        </button>
+    </div>
+
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+        <div class="row g-3">
+
+            <!-- Identificação -->
+            <div class="col-12">
+                <h6 class="text-primary border-bottom pb-2">
+                    <i class="bi bi-tools me-1"></i>
+                    Identificação da manutenção
+                </h6>
+            </div>
+
+            <div class="col-12">
+                {{ form.titulo|as_crispy_field }}
+            </div>
+
+            <!-- Veículo -->
+            <div class="col-12 mt-4">
+                <h6 class="text-primary border-bottom pb-2">
+                    <i class="bi bi-car-front me-1"></i>
+                    Veículo associado
+                </h6>
+            </div>
+
+            <div class="col-12">
+                {{ form.veiculo|as_crispy_field }}
+            </div>
+
+            <!-- Informações -->
+            <div class="col-12 mt-4">
+                <h6 class="text-primary border-bottom pb-2">
+                    <i class="bi bi-file-text me-1"></i>
+                    Informações da manutenção
+                </h6>
+            </div>
+
+            <div class="col-12">
+                {{ form.descricao|as_crispy_field }}
+            </div>
+
+            <div class="col-md-6">
+                {{ form.gasto|as_crispy_field }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+            {% if edicao %}Salvar alterações{% else %}Cadastrar manutenção{% endif %}
+        </button>
+    </div>
+
+</form>

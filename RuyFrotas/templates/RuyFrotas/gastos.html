@@ -1,3 +1,4 @@
+
 {% extends "RuyFrotas/base.html" %}
 {% load static %}
 
@@ -39,10 +40,13 @@
     <div class="app-content">
         <div class="container-fluid">
 
-            <a href="{% url 'novo_gasto' %}" class="btn btn-primary btn-md mb-3">
+            <a href="{% url 'novo_gasto' %}"
+               class="btn btn-primary btn-md mb-3"
+               data-ajax-modal>
                 Novo Gasto
             </a>
 
+<<<<<<< HEAD
             <div class="card">
 
                 <div class="card-header">
@@ -215,7 +219,13 @@
                     </ul>
                 </div>
 
+=======
+            <!-- Lista de gastos -->
+            <div id="listaGastos">
+                {% include "RuyFrotas/partials/lista_gastos.html" %}
+>>>>>>> 288824ebd18df1c3d0135debe878444a3b89afa2
             </div>
+
         </div>
     </div>
 

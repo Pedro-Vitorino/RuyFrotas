@@ -1,0 +1,199 @@
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Motorista</th>
+                <th>Título</th>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Status</th>
+                <th class="text-center">Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for solicitacao in solicitacoes %}
+            <tr>
+                <td>{{ solicitacao.id }}</td>
+
+                <td>
+                    {% if solicitacao.motorista %}
+                        {{ solicitacao.motorista.nome }}
+                    {% else %}
+                        <span class="text-muted">Não associado</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ solicitacao.titulo }}</td>
+
+                <td>{{ solicitacao.data|date:"d/m/Y H:i" }}</td>
+
+                <td>{{ solicitacao.descricao|truncatechars:50 }}</td>
+
+                <td>
+                    {% if solicitacao.atendida %}
+                        <span class="badge text-bg-success">Atendida</span>
+                    {% else %}
+                        <span class="badge text-bg-warning">Pendente</span>
+                    {% endif %}
+                </td>
+
+                <!-- AÇÕES -->
+                <td>
+                    <div class="d-flex justify-content-center align-items-center gap-2">
+
+                        <!-- Alternar status -->
+                        <form method="POST"
+                              action="{% url 'alternar_solicitacao' solicitacao.id %}"
+                              class="m-0"
+                              data-ajax-status
+                              data-list-url="{% url 'solicitacoes' %}"
+                              data-list-target="#listaSolicitacoes">
+
+                            {% csrf_token %}
+
+                            {% if solicitacao.atendida %}
+                                <input type="hidden" name="acao" value="reabrir">
+
+                                <button type="submit" class="btn btn-sm btn-warning text-nowrap">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                    Reabrir
+                                </button>
+                            {% else %}
+                                <input type="hidden" name="acao" value="atender">
+
+                                <button type="submit" class="btn btn-sm btn-success text-nowrap">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Atender
+                                </button>
+                            {% endif %}
+                        </form>
+
+                        <!-- Visualizar -->
+                        <a href="{% url 'detalhe_solicitacao' solicitacao.id %}"
+                           class="btn btn-sm btn-primary"
+                           title="Visualizar">
+                            <i class="bi bi-eye-fill"></i>
+                        </a>
+
+                        <!-- Editar -->
+                        <a href="{% url 'editar_solicitacao' solicitacao.id %}"
+                           class="btn btn-sm btn-secondary"
+                           data-ajax-modal
+                           title="Editar">
+                            <i class="bi bi-pencil-fill"></i>
+                        </a>
+
+                        <!-- Excluir -->
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalExcluirSolicitacao{{ solicitacao.id }}"
+                                title="Excluir">
+                            <i class="bi bi-trash-fill"></i>
+                        </button>
+
+                    </div>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center">
+                    Nenhuma solicitação cadastrada.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+<!-- MODAIS DE EXCLUSÃO -->
+{% for solicitacao in solicitacoes %}
+<div class="modal fade"
+     id="modalExcluirSolicitacao{{ solicitacao.id }}"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Excluir solicitação</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                Tem certeza de que deseja excluir a solicitação
+                <strong>{{ solicitacao.titulo }}</strong>?
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <form action="{% url 'remover_solicitacao' solicitacao.id %}"
+                      method="POST"
+                      data-ajax-delete
+                      data-list-url="{% url 'solicitacoes' %}"
+                      data-list-target="#listaSolicitacoes">
+
+                    {% csrf_token %}
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            onclick="this.closest('form').requestSubmit();">
+                        Excluir
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+
+<!-- PAGINAÇÃO -->
+{% if solicitacoes.has_other_pages %}
+<nav aria-label="Paginação">
+    <ul class="pagination justify-content-center mt-3">
+
+        {% if solicitacoes.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ solicitacoes.previous_page_number }}">
+                Anterior
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in solicitacoes.paginator.page_range %}
+        <li class="page-item {% if solicitacoes.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">
+                {{ num }}
+            </a>
+        </li>
+        {% endfor %}
+
+        {% if solicitacoes.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ solicitacoes.next_page_number }}">
+                Próxima
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</nav>
+{% endif %}

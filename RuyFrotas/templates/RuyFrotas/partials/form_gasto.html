@@ -1,0 +1,91 @@
+
+{% load crispy_forms_tags %}
+
+<form method="POST"
+      action="{{ form_action }}"
+      enctype="multipart/form-data"
+      data-ajax-form
+      data-list-url="{% url 'gastos' %}"
+      data-list-target="#listaGastos">
+
+    {% csrf_token %}
+
+    <div class="modal-header">
+        <h5 class="modal-title">
+            {% if edicao %}Editar gasto{% else %}Cadastrar gasto{% endif %}
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Fechar">
+        </button>
+    </div>
+
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+        <!-- Identificação -->
+        <h6 class="text-primary border-bottom pb-2">
+            <i class="bi bi-receipt me-1"></i>
+            Identificação do gasto
+        </h6>
+
+        <div class="row g-3">
+
+            <div class="col-md-8">
+                {{ form.titulo|as_crispy_field }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.setor|as_crispy_field }}
+            </div>
+
+            <div class="col-12">
+                {{ form.veiculo|as_crispy_field }}
+            </div>
+
+        </div>
+
+        <!-- Informações financeiras -->
+        <h6 class="text-primary border-bottom pb-2 mt-4">
+            <i class="bi bi-cash-stack me-1"></i>
+            Informações financeiras
+        </h6>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                {{ form.valor|as_crispy_field }}
+            </div>
+
+        </div>
+
+        <!-- Descrição -->
+        <h6 class="text-primary border-bottom pb-2 mt-4">
+            <i class="bi bi-card-text me-1"></i>
+            Descrição
+        </h6>
+
+        <div class="row g-3">
+
+            <div class="col-12">
+                {{ form.descricao|as_crispy_field }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+            {% if edicao %}Salvar alterações{% else %}Cadastrar gasto{% endif %}
+        </button>
+    </div>
+
+</form>

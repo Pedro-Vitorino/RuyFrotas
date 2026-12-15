@@ -1,9 +1,10 @@
+
 {% extends "RuyFrotas/base.html" %}
 {% load static %}
 
 {% block "title" %}Manutenções{% endblock %}
 
-{% block nav_manutencoes %} active{% endblock %}
+{% block nav_manutencoes %}active{% endblock %}
 
 {% block conteudo %}
 <main class="app-main">
@@ -38,16 +39,18 @@
         <div class="container-fluid">
 
             <a href="{% url 'nova_manutencao' %}"
-               class="btn btn-primary btn-md mb-3">
+               class="btn btn-primary btn-md mb-3"
+               data-ajax-modal>
                 Nova Manutenção
             </a>
 
             <div class="card">
 
-                <div class="card-header">
-                    <h3 class="card-title mb-0">Lista de manutenções</h3>
+                <div class="card-body p-0" id="listaManutencoes">
+                    {% include "RuyFrotas/partials/lista_manutencoes.html" %}
                 </div>
 
+<<<<<<< HEAD
                 <div class="card-body p-0">
                     <div class="table-responsive">
 
@@ -235,8 +238,12 @@
                         {% endif %}
                     </ul>
                 </div>
+=======
+>>>>>>> 288824ebd18df1c3d0135debe878444a3b89afa2
             </div>
+
         </div>
     </div>
+
 </main>
 {% endblock %}
