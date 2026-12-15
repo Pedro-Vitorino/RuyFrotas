@@ -104,6 +104,224 @@
       integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
       crossorigin="anonymous"
     />
+
+    <!-- Ajustes responsivos do layout -->
+    <style>
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+      }
+
+      .app-wrapper {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .app-header {
+        width: 100%;
+      }
+
+      .app-header .navbar-nav {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .app-header .nav-link {
+        white-space: nowrap;
+      }
+
+      .app-header .user-menu .dropdown-menu {
+        right: 0;
+        left: auto;
+      }
+
+      /* O app-main externo é o item principal do grid do AdminLTE. */
+      .app-main {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
+      }
+
+      /* As páginas já possuem seu próprio <main class="app-main">.
+         Este ajuste evita que o elemento interno seja tratado como outro
+         contêiner principal do layout. */
+      .app-main > .app-main {
+        grid-area: auto;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .app-content,
+      .app-content-header {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .app-content > .container-fluid,
+      .app-content-header > .container-fluid {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .row {
+        min-width: 0;
+      }
+
+      [class*="col-"] {
+        min-width: 0;
+      }
+
+      img,
+      video,
+      canvas,
+      iframe {
+        max-width: 100%;
+      }
+
+      .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .app-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .4rem 1rem;
+      }
+
+      @media (max-width: 767.98px) {
+        html,
+        body {
+          overflow-x: hidden;
+        }
+
+        .app-wrapper {
+          min-width: 0;
+          width: 100%;
+        }
+
+        .app-header {
+          min-width: 0;
+        }
+
+        .app-header .container-fluid {
+          display: flex;
+          flex-wrap: nowrap;
+          justify-content: space-between;
+          min-width: 0;
+          padding-right: .5rem;
+          padding-left: .5rem;
+        }
+
+        .app-header .navbar-nav {
+          flex-wrap: nowrap;
+          min-width: 0;
+        }
+
+        .app-header .nav-link {
+          padding-right: .55rem;
+          padding-left: .55rem;
+        }
+
+        .app-main {
+          min-width: 0;
+          width: 100%;
+          overflow-x: hidden;
+        }
+
+        .app-main > .app-main {
+          padding: 0;
+        }
+
+        .app-content,
+        .app-content-header {
+          padding-right: .75rem;
+          padding-left: .75rem;
+        }
+
+        .card,
+        .card-body,
+        .card-header,
+        .card-footer {
+          min-width: 0;
+        }
+
+        .table-responsive {
+          width: 100%;
+        }
+
+        .app-header .user-menu .user-image {
+          width: 30px;
+          height: 30px;
+          object-fit: cover;
+        }
+
+        .app-header .user-menu .dropdown-menu {
+          width: min(18rem, calc(100vw - 1rem));
+          max-width: calc(100vw - 1rem);
+        }
+
+        .app-footer {
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left;
+        }
+
+        .app-footer .float-end {
+          float: none !important;
+        }
+      }
+
+      @media (max-width: 575.98px) {
+        .app-content,
+        .app-content-header {
+          padding-right: .5rem;
+          padding-left: .5rem;
+        }
+
+        .app-footer {
+          overflow-wrap: anywhere;
+        }
+
+        .app-header .user-menu .nav-link {
+          display: flex;
+          align-items: center;
+          gap: .25rem;
+        }
+
+        .modal-dialog.modal-xl {
+          width: auto;
+          max-width: none;
+          margin: .5rem;
+        }
+
+        .modal-content {
+          max-height: calc(100vh - 1rem);
+          overflow-y: auto;
+        }
+
+        #ajaxToastContainer {
+          right: .5rem;
+          left: .5rem;
+          width: auto;
+          padding: .5rem;
+        }
+      }
+    </style>
   </head>
 
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -113,20 +331,17 @@
 
       <!--begin::Header-->
       <nav class="app-header navbar navbar-expand bg-body">
-
-        <!--begin::Container-->
         <div class="container-fluid">
 
-          <!--begin::Start Navbar Links-->
-          <ul class="navbar-nav">
-
+          <!-- Links principais -->
+          <ul class="navbar-nav align-items-center">
             <li class="nav-item">
               <a
                 class="nav-link"
                 data-lte-toggle="sidebar"
                 href="#"
                 role="button"
-                aria-label="Toggle sidebar"
+                aria-label="Abrir ou fechar menu lateral"
               >
                 <i class="bi bi-list"></i>
               </a>
@@ -138,347 +353,43 @@
                 Dashboard
               </a>
             </li>
-
           </ul>
-          <!--end::Start Navbar Links-->
 
-          <!--begin::Navbar Search-->
-          <form
-            class="navbar-search d-none d-md-block ms-3"
-            role="search"
-            action="#"
-          >
-            <label for="navbar-search-input" class="visually-hidden">Search</label>
+          <!-- Ações da barra superior -->
+          <ul class="navbar-nav ms-auto align-items-center">
 
-            <div class="navbar-search-field">
-
-              <input
-                type="search"
-                id="navbar-search-input"
-                name="q"
-                class="form-control"
-                placeholder="Pesquisar..."
-                autocomplete="off"
-              />
-
-              <button
-                class="navbar-search-submit"
-                type="submit"
-                aria-label="Submit search"
-              >
-                <i class="bi bi-search" aria-hidden="true"></i>
-              </button>
-
-            </div>
-          </form>
-          <!--end::Navbar Search-->
-
-          <!--begin::End Navbar Links-->
-          <ul class="navbar-nav ms-auto">
-
-            <!--begin::Search-->
-            <li class="nav-item d-md-none">
-              <a
-                class="nav-link"
-                href="#"
-                aria-label="Search"
-              >
-                <i class="bi bi-search" aria-hidden="true"></i>
-              </a>
-            </li>
-            <!--end::Search-->
-
-            <!--begin::Messages Dropdown Menu-->
-            <li class="nav-item dropdown">
-
-              <a
-                class="nav-link"
-                data-bs-toggle="dropdown"
-                href="#"
-                aria-label="Messages: 3 unread"
-              >
-                <i class="bi bi-chat-text"></i>
-                <span class="navbar-badge badge text-bg-danger">3</span>
-              </a>
-
-              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-
-                <a href="#" class="dropdown-item">
-
-                  <div class="d-flex">
-
-                    <div class="flex-shrink-0">
-                      <img
-                        src="{% static 'RuyFrotas/assets/img/user1-128x128.jpg' %}"
-                        alt=""
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-
-                    <div class="flex-grow-1">
-
-                      <p class="dropdown-item-title">
-                        Brad Diesel
-                        <span class="float-end fs-7 text-danger">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </p>
-
-                      <p class="fs-7">Call me whenever you can...</p>
-
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i>
-                        4 Hours Ago
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item">
-
-                  <div class="d-flex">
-
-                    <div class="flex-shrink-0">
-                      <img
-                        src="{% static 'RuyFrotas/assets/img/user8-128x128.jpg' %}"
-                        alt=""
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-
-                    <div class="flex-grow-1">
-
-                      <p class="dropdown-item-title">
-                        John Pierce
-                        <span class="float-end fs-7 text-secondary">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </p>
-
-                      <p class="fs-7">I got your message bro</p>
-
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i>
-                        4 Hours Ago
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item">
-
-                  <div class="d-flex">
-
-                    <div class="flex-shrink-0">
-                      <img
-                        src="{% static 'RuyFrotas/assets/img/user3-128x128.jpg' %}"
-                        alt=""
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-
-                    <div class="flex-grow-1">
-
-                      <p class="dropdown-item-title">
-                        Nora Silvester
-                        <span class="float-end fs-7 text-warning">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </p>
-
-                      <p class="fs-7">The subject goes here</p>
-
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i>
-                        4 Hours Ago
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item dropdown-footer">
-                  See All Messages
-                </a>
-
-              </div>
-
-            </li>
-            <!--end::Messages Dropdown Menu-->
-
-            <!--begin::Notifications Dropdown Menu-->
-            <li class="nav-item dropdown">
-
-              <a
-                class="nav-link"
-                data-bs-toggle="dropdown"
-                href="#"
-                aria-label="Notifications: 15 unread"
-              >
-                <i class="bi bi-bell-fill"></i>
-                <span class="navbar-badge badge text-bg-warning">15</span>
-              </a>
-
-              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-
-                <span class="dropdown-item dropdown-header">
-                  15 Notifications
-                </span>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-envelope me-2"></i>
-                  4 new messages
-                  <span class="float-end text-secondary fs-7">3 mins</span>
-                </a>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-people-fill me-2"></i>
-                  8 friend requests
-                  <span class="float-end text-secondary fs-7">12 hours</span>
-                </a>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-file-earmark-fill me-2"></i>
-                  3 new reports
-                  <span class="float-end text-secondary fs-7">2 days</span>
-                </a>
-
-                <div class="dropdown-divider"></div>
-
-                <a href="#" class="dropdown-item dropdown-footer">
-                  See All Notifications
-                </a>
-
-              </div>
-
-            </li>
-            <!--end::Notifications Dropdown Menu-->
-
-            <!--begin::Language Menu-->
-            <li class="nav-item dropdown">
-
-              <a
-                class="nav-link"
-                href="#"
-                id="language-menu"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                aria-label="Change language"
-              >
-                <i class="bi bi-translate" aria-hidden="true"></i>
-              </a>
-
-              <ul
-                class="dropdown-menu dropdown-menu-end"
-                aria-labelledby="language-menu"
-              >
-
-                <li>
-                  <a
-                    class="dropdown-item active"
-                    href="#"
-                    hreflang="pt-br"
-                    aria-current="true"
-                  >
-                    Português
-                    <i class="bi bi-check-lg ms-2" aria-hidden="true"></i>
-                  </a>
-                </li>
-
-                <li>
-                  <a class="dropdown-item" href="#" hreflang="en">
-                    English
-                  </a>
-                </li>
-
-                <li>
-                  <a class="dropdown-item" href="#" hreflang="es">
-                    Español
-                  </a>
-                </li>
-
-              </ul>
-
-            </li>
-            <!--end::Language Menu-->
-
-            <!--begin::Fullscreen Toggle-->
+            <!-- Tela cheia -->
             <li class="nav-item">
-
               <a
                 class="nav-link"
                 href="#"
                 data-lte-toggle="fullscreen"
-                aria-label="Toggle fullscreen"
+                aria-label="Alternar tela cheia"
+                title="Tela cheia"
               >
-                <i
-                  data-lte-icon="maximize"
-                  class="bi bi-arrows-fullscreen"
-                ></i>
-
-                <i
-                  data-lte-icon="minimize"
-                  class="bi bi-fullscreen-exit d-none"
-                ></i>
+                <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+                <i data-lte-icon="minimize" class="bi bi-fullscreen-exit d-none"></i>
               </a>
-
             </li>
-            <!--end::Fullscreen Toggle-->
 
-            <!--begin::Color Mode Toggle-->
+            <!-- Tema -->
             <li class="nav-item dropdown">
-
               <a
                 class="nav-link"
                 href="#"
                 id="bd-theme"
-                aria-label="Toggle color scheme"
+                aria-label="Alterar tema"
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
+                title="Tema"
               >
-                <i
-                  class="bi bi-sun-fill"
-                  data-lte-theme-icon="light"
-                ></i>
-
-                <i
-                  class="bi bi-moon-fill d-none"
-                  data-lte-theme-icon="dark"
-                ></i>
-
-                <i
-                  class="bi bi-circle-half d-none"
-                  data-lte-theme-icon="auto"
-                ></i>
+                <i class="bi bi-sun-fill" data-lte-theme-icon="light"></i>
+                <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark"></i>
+                <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto"></i>
               </a>
 
-              <ul
-                class="dropdown-menu dropdown-menu-end"
-                aria-labelledby="bd-theme"
-              >
-
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
                 <li>
-
                   <button
                     type="button"
                     class="dropdown-item d-flex align-items-center"
@@ -486,14 +397,11 @@
                     aria-pressed="false"
                   >
                     <i class="bi bi-sun-fill me-2"></i>
-                    Light
+                    Claro
                     <i class="bi bi-check-lg ms-auto d-none"></i>
                   </button>
-
                 </li>
-
                 <li>
-
                   <button
                     type="button"
                     class="dropdown-item d-flex align-items-center"
@@ -501,14 +409,11 @@
                     aria-pressed="false"
                   >
                     <i class="bi bi-moon-fill me-2"></i>
-                    Dark
+                    Escuro
                     <i class="bi bi-check-lg ms-auto d-none"></i>
                   </button>
-
                 </li>
-
                 <li>
-
                   <button
                     type="button"
                     class="dropdown-item d-flex align-items-center active"
@@ -516,133 +421,78 @@
                     aria-pressed="true"
                   >
                     <i class="bi bi-circle-half me-2"></i>
-                    Auto
+                    Automático
                     <i class="bi bi-check-lg ms-auto d-none"></i>
                   </button>
-
                 </li>
-
               </ul>
-
             </li>
-            <!--end::Color Mode Toggle-->
 
-            <!--begin::User Menu Dropdown-->
+            <!-- Perfil do usuário -->
             <li class="nav-item dropdown user-menu">
-
-              <a
-                href="#"
-                class="nav-link dropdown-toggle"
-                data-bs-toggle="dropdown"
-              >
-
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-label="Abrir perfil do usuário">
                 {% if request.user.tipo == 'MOTORISTA' and request.user.motorista.foto %}
-
                   <img
                     src="{{ request.user.motorista.foto.url }}"
                     class="user-image rounded-circle shadow"
                     alt="{{ request.user.motorista.nome }}"
                   />
-
                 {% else %}
-
                   <img
                     src="{% static 'RuyFrotas/assets/img/default.png' %}"
                     class="user-image rounded-circle shadow"
                     alt="{{ request.user.username }}"
                   />
-
                 {% endif %}
 
-                <span class="d-none d-md-inline">
-
+                <span class="d-none d-sm-inline">
                   {% if request.user.tipo == 'MOTORISTA' %}
-
                     {{ request.user.motorista.nome }}
-
                   {% else %}
-
                     {{ request.user.username }}
-
                   {% endif %}
-
                 </span>
-
               </a>
 
               <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-
-                <!--begin::User Image-->
                 <li class="user-header text-bg-primary">
-
                   {% if request.user.tipo == 'MOTORISTA' and request.user.motorista.foto %}
-
                     <img
                       src="{{ request.user.motorista.foto.url }}"
                       class="rounded-circle shadow"
                       alt="{{ request.user.motorista.nome }}"
                     />
-
                   {% else %}
-
                     <img
                       src="{% static 'RuyFrotas/assets/img/default.png' %}"
                       class="rounded-circle shadow"
                       alt="{{ request.user.username }}"
                     />
-
                   {% endif %}
 
                   <p>
-
                     {% if request.user.tipo == 'MOTORISTA' %}
-
                       {{ request.user.motorista.nome }}
                       <small>Motorista</small>
-
                     {% else %}
-
                       {{ request.user.username }}
                       <small>Administrador</small>
-
                     {% endif %}
-
                   </p>
-
                 </li>
-                <!--end::User Image-->
 
-                <!--begin::Menu Footer-->
-                <li class="user-footer">
-
-                  <a
-                    href="{% url 'minha_conta' %}"
-                    class="btn btn-outline-secondary"
-                  >
+                <li class="user-footer d-flex justify-content-between gap-2">
+                  <a href="{% url 'minha_conta' %}" class="btn btn-outline-secondary">
                     Minha conta
                   </a>
-
-                  <a
-                    href="{% url 'logout' %}"
-                    class="btn btn-outline-danger float-end"
-                  >
+                  <a href="{% url 'logout' %}" class="btn btn-outline-danger">
                     Sair
                   </a>
-
                 </li>
-                <!--end::Menu Footer-->
-
               </ul>
-
             </li>
-            <!--end::User Menu Dropdown-->
-
           </ul>
-          <!--end::End Navbar Links-->
-
         </div>
-        <!--end::Container-->
-
       </nav>
       <!--end::Header-->
 
@@ -936,7 +786,7 @@
 
 
       <!--begin::App Main-->
-      <main>
+      <main class="app-main">
 
         {% if messages %}
 
