@@ -49,98 +49,9 @@
                 <div class="card-header">
                     <h3 class="card-title mb-0">Lista de solicitações</h3>
                 </div>
-
-<<<<<<< HEAD
-                <div class="card-body p-0">
-
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover align-middle mb-0">
-
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Motorista</th>
-                                    <th>Título</th>
-                                    <th>Data</th>
-                                    <th>Descrição</th>
-                                    <th class="text-center">Atendida</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                {% for solicitacao in solicitacoes %}
-                                <tr>
-
-                                    <td>{{ solicitacao.id }}</td>
-
-                                    <td>{{ solicitacao.motorista.nome }}</td>
-
-                                    <td>{{ solicitacao.titulo }}</td>
-
-                                    <td>{{ solicitacao.data|date:"d/m/Y H:i" }}</td>
-
-                                    <td>{{ solicitacao.descricao }}</td>
-
-                                    <td class="text-center">
-                                        {% if solicitacao.atendida %}
-                                            <i class="bi bi-check-circle-fill text-success fs-5"
-                                               title="Atendida"></i>
-                                        {% else %}
-                                            <i class="bi bi-x-circle-fill text-danger fs-5"
-                                               title="Não atendida"></i>
-                                        {% endif %}
-                                    </td>
-
-                                    <td class="text-nowrap">
-
-                                        <!-- Alternar atendida -->
-                                        <a href="{% url 'alternar_solicitacao' solicitacao.id %}"
-                                           class="btn btn-sm {% if solicitacao.atendida %}btn-warning{% else %}btn-success{% endif %}"
-                                           title="{% if solicitacao.atendida %}Marcar como não atendida{% else %}Marcar como atendida{% endif %}">
-
-                                            {% if solicitacao.atendida %}
-                                                <i class="bi bi-x-lg"></i>
-                                            {% else %}
-                                                <i class="bi bi-check-lg"></i>
-                                            {% endif %}
-
-                                        </a>
-
-                                        <!-- Visualizar -->
-                                        <a href="{% url 'detalhe_solicitacao' solicitacao.id %}"
-                                           class="btn btn-sm btn-primary"
-                                           title="Visualizar"
-                                           data-ajax-modal>
-                                            <i class="bi bi-eye-fill"></i>
-                                        </a>
-
-
-                                    </td>
-
-                                </tr>
-
-                                {% empty %}
-
-                                <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">
-                                        Nenhuma solicitação cadastrada.
-                                    </td>
-                                </tr>
-
-                                {% endfor %}
-
-                            </tbody>
-
-                        </table>
-                    </div>
-=======
                 <div class="card-body p-0" id="listaSolicitacoes">
                     {% include "RuyFrotas/partials/lista_solicitacoes.html" %}
->>>>>>> 288824ebd18df1c3d0135debe878444a3b89afa2
                 </div>
-
             </div>
 
         </div>
