@@ -19,6 +19,15 @@ from .models import (
 Usuario = get_user_model()
 
 
+class CampoMonetario(forms.DecimalField):
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.strip().replace('R$', '').strip()
+            value = value.replace('.', '').replace(',', '.')
+
+        return super().to_python(value)
+
+
 # =========================
 # USUÁRIO
 # =========================
@@ -191,10 +200,15 @@ class MotoristaFormBase(forms.ModelForm):
             'data-cpf': 'true',
         })
     )
-
+    tipo_cnh = forms.MultipleChoiceField(
+        choices=Motorista.CATEGORIAS_CNH,
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+        label='Categorias da CNH'
+    )
     class Meta:
         model = Motorista
-        exclude = ['usuario']
+        exclude = ['usuario', 'tipo_cnh']
         widgets = {
             'cpf': forms.TextInput(attrs={
                 'placeholder': '000.000.000-00',
@@ -217,6 +231,12 @@ class MotoristaFormBase(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        if self.instance and self.instance.pk:
+            self.initial['tipo_cnh'] = (
+                self.instance.tipo_cnh.split(',')
+                if self.instance.tipo_cnh
+                else []
+            )
         self.fields['cpf'].widget.attrs.update({
             'placeholder': '000.000.000-00',
             'maxlength': '14',
@@ -230,8 +250,20 @@ class MotoristaFormBase(forms.ModelForm):
             else:
                 campo.widget.attrs['class'] = 'form-control'
 
-    
-    
+    def clean_tipo_cnh(self):
+        return self.cleaned_data['tipo_cnh']
+
+    def save(self, commit=True):
+        motorista = super().save(commit=False)
+
+        motorista.tipo_cnh = ','.join(self.cleaned_data['tipo_cnh'])
+
+        if commit:
+            motorista.save()
+            self.save_m2m()
+
+        return motorista
+
     def clean_cpf(self):
         cpf = ''.join(filter(str.isdigit, self.cleaned_data['cpf']))
 
@@ -421,9 +453,16 @@ class FormsAlterarSenha(PasswordChangeForm):
 
 class FormsVeiculo(forms.ModelForm):
 
+    tipo_combustivel = forms.MultipleChoiceField(
+        choices=Veiculo.COMBUSTIVEIS,
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+        label='Tipos de combustível'
+    )
+
     class Meta:
         model = Veiculo
-        fields = "__all__"
+        exclude = ['tipo_combustivel']
 
         widgets = {
             "motoristas": forms.CheckboxSelectMultiple(),
@@ -433,6 +472,34 @@ class FormsVeiculo(forms.ModelForm):
             }),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            self.initial['tipo_combustivel'] = (
+                self.instance.tipo_combustivel.split(',')
+                if self.instance.tipo_combustivel
+                else []
+            )
+
+        for campo in self.fields.values():
+            if isinstance(campo.widget, forms.Select):
+                campo.widget.attrs['class'] = 'form-select'
+            else:
+                campo.widget.attrs['class'] = 'form-control'
+
+    def save(self, commit=True):
+        veiculo = super().save(commit=False)
+
+        veiculo.tipo_combustivel = ','.join(
+            self.cleaned_data['tipo_combustivel']
+        )
+
+        if commit:
+            veiculo.save()
+            self.save_m2m()
+
+        return veiculo
 
 # =========================
 # ROTA
@@ -525,6 +592,16 @@ class FormsSolicitacao(forms.ModelForm):
 
 class FormsManutencao(forms.ModelForm):
 
+    gasto = CampoMonetario(
+        max_digits=10,
+        decimal_places=2,
+        label='Valor gasto',
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '0,00'
+        })
+    )
+
     class Meta:
         model = Manutencao
         fields = "__all__"
@@ -537,10 +614,28 @@ class FormsManutencao(forms.ModelForm):
 
 class FormsGasto(forms.ModelForm):
 
+    valor = CampoMonetario(
+        max_digits=10,
+        decimal_places=2,
+        label='Valor',
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '0,00'
+        })
+    )
+
     class Meta:
         model = Gasto
         fields = "__all__"
 
+    veiculo = forms.ModelChoiceField(
+        queryset=Veiculo.objects.all(),
+        required=False,
+        empty_label="Nenhum veículo vinculado",
+        widget=forms.Select(attrs={
+            "class": "form-select"
+        })
+    )
 
 # =========================
 # VIAGEM

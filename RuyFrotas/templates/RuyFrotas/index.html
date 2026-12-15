@@ -1,351 +1,363 @@
-{%  extends "RuyFrotas/base.html"%}
-{%load static%}
+
+{% extends "RuyFrotas/base.html" %}
+{% load static %}
 
 {% block nav_index %}active{% endblock %}
 
 {% block conteudo %}
-      <main class="app-main">
-        <!--begin::App Content Header-->
-        <div class="app-content-header">
-          <!--begin::Container-->
-          <div class="container-fluid">
-            <!--begin::Row-->
+<main class="app-main">
+
+    <!-- Cabeçalho -->
+    <div class="app-content-header">
+        <div class="container-fluid">
             <div class="row">
-              <div class="col-sm-6">
-                  <h1 class="mb-0 fs-3">
-                      Bem-Vindo ao RuyFrotas
-                  </h1>
-                  <h6 class="mb-0 text-muted" >
-                      Dashboard
-                  </h6>
-              </div>
-              <div class="col-sm-6">
-                <nav aria-label="breadcrumb">
-                  <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="#">Início</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                  </ol>
-                </nav>
-              </div>
+                <div class="col-sm-6">
+                    <h1 class="mb-0 fs-3">Bem-Vindo ao RuyFrotas</h1>
+                    <h6 class="mb-0 text-muted">Dashboard</h6>
+                </div>
+                <div class="col-sm-6">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item"><a href="#">Início</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+                        </ol>
+                    </nav>
+                </div>
             </div>
-            <!--end::Row-->
-          </div>
-          <!--end::Container-->
         </div>
-        
-<div class="app-content">
-  <div class="container-fluid">
-
-    <!-- Indicadores gerais -->
-    <div class="row">
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="info-box">
-          <span class="info-box-icon text-bg-primary shadow-sm">
-            <i class="bi bi-bus-front-fill"></i>
-          </span>
-          <div class="info-box-content">
-            <span class="info-box-text">Veículos cadastrados</span>
-            <span class="info-box-number">{{ total_veiculos }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="info-box">
-          <span class="info-box-icon text-bg-success shadow-sm">
-            <i class="bi bi-people-fill"></i>
-          </span>
-          <div class="info-box-content">
-            <span class="info-box-text">Motoristas</span>
-            <span class="info-box-number">{{ total_motoristas }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="info-box">
-          <span class="info-box-icon text-bg-warning shadow-sm">
-            <i class="bi bi-tools"></i>
-          </span>
-          <div class="info-box-content">
-            <span class="info-box-text">Manutenções pendentes</span>
-            <span class="info-box-number">{{ total_manutencoes }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="info-box">
-          <span class="info-box-icon text-bg-danger shadow-sm">
-            <i class="bi bi-clipboard-check-fill"></i>
-          </span>
-          <div class="info-box-content">
-            <span class="info-box-text">Solicitações pendentes</span>
-            <span class="info-box-number">{{ total_solicitacoes }}</span>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- Gráfico de gastos -->
-    <div class="row">
-      <div class="col-12">
-        <div class="card mb-4">
-          <div class="card-header">
-            <h3 class="card-title">Visão geral dos gastos</h3>
-          </div>
-          <div class="card-body">
-            <p class="text-muted">
-              Comparativo de despesas dos últimos seis meses.
-            </p>
-            <div id="gastos-chart"></div>
-          </div>
+    <div class="app-content">
+        <div class="container-fluid">
+
+            <!-- Indicadores gerais -->
+            <div class="row">
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="info-box">
+                        <span class="info-box-icon text-bg-primary shadow-sm">
+                            <i class="bi bi-bus-front-fill"></i>
+                        </span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Veículos cadastrados</span>
+                            <span class="info-box-number">{{ total_veiculos }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="info-box">
+                        <span class="info-box-icon text-bg-success shadow-sm">
+                            <i class="bi bi-people-fill"></i>
+                        </span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Motoristas</span>
+                            <span class="info-box-number">{{ total_motoristas }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="info-box">
+                        <span class="info-box-icon text-bg-warning shadow-sm">
+                            <i class="bi bi-tools"></i>
+                        </span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Manutenções pendentes</span>
+                            <span class="info-box-number">{{ total_manutencoes }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="info-box">
+                        <span class="info-box-icon text-bg-danger shadow-sm">
+                            <i class="bi bi-clipboard-check-fill"></i>
+                        </span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Solicitações pendentes</span>
+                            <span class="info-box-number">{{ total_solicitacoes }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Gráfico de gastos -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">Visão geral dos gastos</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">
+                                Comparativo de despesas dos últimos seis meses.
+                            </p>
+                            <div id="gastos-chart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manutenções e solicitações -->
+            <div class="row">
+
+                <!-- Manutenções pendentes -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="bi bi-tools me-2"></i>
+                                Manutenções pendentes
+                            </h3>
+                        </div>
+
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Veículo</th>
+                                            <th>Manutenção</th>
+                                            <th>Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for manutencao in manutencoes %}
+                                        <tr onclick="window.location.href='{% url 'detalhe_manutencao' manutencao.id %}'"
+                                            style="cursor: pointer;">
+
+                                            <td>{{ manutencao.veiculo.apelido }}</td>
+                                            <td>{{ manutencao.titulo }}</td>
+                                            <td>{{ manutencao.data|date:"d/m/Y" }}</td>
+
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                Nenhuma manutenção pendente.
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solicitações recentes -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="bi bi-clipboard2-check me-2"></i>
+                                Solicitações recentes
+                            </h3>
+                        </div>
+
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Motorista</th>
+                                            <th>Solicitação</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for solicitacao in solicitacoes %}
+                                        <tr onclick="window.location.href='{% url 'detalhe_solicitacao' solicitacao.id %}'"
+                                            style="cursor: pointer;">
+
+                                            <td>{{ solicitacao.motorista.nome }}</td>
+                                            <td>{{ solicitacao.titulo }}</td>
+                                            <td>
+                                                {% if solicitacao.atendida %}
+                                                <span class="badge text-bg-success">Atendida</span>
+                                                {% else %}
+                                                <span class="badge text-bg-warning">Pendente</span>
+                                                {% endif %}
+                                            </td>
+
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                Nenhuma solicitação cadastrada.
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Veículos quebrados e viagens ativas -->
+            <div class="row">
+
+                <!-- Veículos quebrados -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Veículos quebrados
+                            </h3>
+                        </div>
+
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Veículo</th>
+                                            <th>Placa</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for veiculo in lista_quebrados %}
+                                        <tr onclick="window.location.href='{% url 'detalhe_veiculo' veiculo.id %}'"
+                                            style="cursor: pointer;">
+
+                                            <td>{{ veiculo.apelido }}</td>
+                                            <td>{{ veiculo.placa }}</td>
+                                            <td>
+                                                <span class="badge text-bg-danger">Quebrado</span>
+                                            </td>
+
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                Nenhum veículo quebrado.
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motoristas em viagem -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="bi bi-signpost-2 me-2"></i>
+                                Motoristas em viagem
+                            </h3>
+                            <div class="card-tools">
+                                <span class="badge text-bg-info">
+                                    {{ total_viagens_ativas }} em andamento
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Motorista</th>
+                                            <th>Rota</th>
+                                            <th>Veículo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for viagem in viagens_ativas %}
+                                        <tr onclick="window.location.href='{% url 'detalhe_motorista' viagem.motorista.id %}'"
+                                            style="cursor: pointer;">
+
+                                            <td>{{ viagem.motorista.nome }}</td>
+                                            <td>{{ viagem.rota.nome }}</td>
+                                            <td>{{ viagem.veiculo.apelido }}</td>
+
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                Nenhum motorista em viagem.
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
         </div>
-      </div>
     </div>
 
-    <!-- Manutenções e solicitações -->
-    <div class="row">
+    {{ grafico_labels|json_script:"grafico-labels" }}
+    {{ grafico_valores|json_script:"grafico-valores" }}
 
-      <div class="col-lg-6">
-        <div class="card mb-4">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="bi bi-tools me-2"></i>
-              Manutenções pendentes
-            </h3>
-          </div>
+    <!-- Gráfico -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const elemento = document.querySelector("#gastos-chart");
 
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>Veículo</th>
-                    <th>Manutenção</th>
-                    <th>Data</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for manutencao in manutencoes %}
-                  <tr>
-                    <td>{{ manutencao.veiculo.apelido }}</td>
-                    <td>{{ manutencao.titulo }}</td>
-                    <td>{{ manutencao.data|date:"d/m/Y" }}</td>
-                  </tr>
-                  {% empty %}
-                  <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                      Nenhuma manutenção pendente.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+            if (elemento && typeof ApexCharts !== "undefined") {
+                const labels = JSON.parse(
+                    document.getElementById("grafico-labels").textContent
+                );
 
-      <div class="col-lg-6">
-        <div class="card mb-4">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="bi bi-clipboard2-check me-2"></i>
-              Solicitações recentes
-            </h3>
-          </div>
+                const valores = JSON.parse(
+                    document.getElementById("grafico-valores").textContent
+                );
 
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>Motorista</th>
-                    <th>Solicitação</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for solicitacao in solicitacoes %}
-                  <tr>
-                    <td>{{ solicitacao.motorista.nome }}</td>
-                    <td>{{ solicitacao.titulo }}</td>
-                    <td>
-                      {% if solicitacao.atendida %}
-                      <span class="badge text-bg-success">Atendida</span>
-                      {% else %}
-                      <span class="badge text-bg-warning">Pendente</span>
-                      {% endif %}
-                    </td>
-                  </tr>
-                  {% empty %}
-                  <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                      Nenhuma solicitação cadastrada.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+                const opcoes = {
+                    chart: {
+                        type: "bar",
+                        height: 300,
+                        toolbar: { show: false }
+                    },
+                    series: [{
+                        name: "Gastos",
+                        data: valores
+                    }],
+                    xaxis: {
+                        categories: labels
+                    },
+                    yaxis: {
+                        labels: {
+                            formatter: (valor) => {
+                                return "R$ " + valor.toLocaleString("pt-BR");
+                            }
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: (valor) => {
+                                return valor.toLocaleString("pt-BR", {
+                                    style: "currency",
+                                    currency: "BRL"
+                                });
+                            }
+                        }
+                    }
+                };
 
-    </div>
-
-    <!-- Veículos quebrados e viagens ativas -->
-    <div class="row">
-
-      <div class="col-lg-6">
-        <div class="card mb-4">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="bi bi-exclamation-triangle me-2"></i>
-              Veículos quebrados
-            </h3>
-          </div>
-
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>Veículo</th>
-                    <th>Placa</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for veiculo in lista_quebrados %}
-                  <tr>
-                    <td>{{ veiculo.apelido }}</td>
-                    <td>{{ veiculo.placa }}</td>
-                    <td>
-                      <span class="badge text-bg-danger">Quebrado</span>
-                    </td>
-                  </tr>
-                  {% empty %}
-                  <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                      Nenhum veículo quebrado.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-lg-6">
-        <div class="card mb-4">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="bi bi-signpost-2 me-2"></i>
-              Motoristas em viagem
-            </h3>
-            <div class="card-tools">
-              <span class="badge text-bg-info">
-                {{ total_viagens_ativas }} em andamento
-              </span>
-            </div>
-          </div>
-
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>Motorista</th>
-                    <th>Rota</th>
-                    <th>Veículo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for viagem in viagens_ativas %}
-                  <tr>
-                    <td>{{ viagem.motorista.nome }}</td>
-                    <td>{{ viagem.rota.nome }}</td>
-                    <td>{{ viagem.veiculo.apelido }}</td>
-                  </tr>
-                  {% empty %}
-                  <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                      Nenhum motorista em viagem.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-</div>
-
-{{ grafico_labels|json_script:"grafico-labels" }}
-{{ grafico_valores|json_script:"grafico-valores" }}
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const elemento = document.querySelector("#gastos-chart");
-
-    if (elemento && typeof ApexCharts !== "undefined") {
-      const labels = JSON.parse(
-        document.getElementById("grafico-labels").textContent
-      );
-
-      const valores = JSON.parse(
-        document.getElementById("grafico-valores").textContent
-      );
-
-      const opcoes = {
-        chart: {
-          type: "bar",
-          height: 300,
-          toolbar: { show: false }
-        },
-        series: [{
-          name: "Gastos",
-          data: valores
-        }],
-        xaxis: {
-          categories: labels
-        },
-        yaxis: {
-          labels: {
-            formatter: function (valor) {
-              return "R$ " + valor.toLocaleString("pt-BR");
+                new ApexCharts(elemento, opcoes).render();
             }
-          }
-        },
-        dataLabels: {
-          enabled: false
-        },
-        tooltip: {
-          y: {
-            formatter: function (valor) {
-              return valor.toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL"
-              });
-            }
-          }
-        }
-      };
+        });
+    </script>
 
-      new ApexCharts(elemento, opcoes).render();
-    }
-  });
-</script>
-
-      </main>
+</main>
 {% endblock %}
-      

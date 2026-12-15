@@ -3,6 +3,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const modal = new bootstrap.Modal(document.getElementById("ajaxModal"));
     const modalContent = document.getElementById("ajaxModalContent");
     const toastContainer = document.getElementById("ajaxToastContainer");
+    
+    // Loading global
+    const loading = document.getElementById("ajaxLoading");
+
+    let requisicoesAtivas = 0;
+
+    const mostrarLoading = () => {
+        requisicoesAtivas++;
+
+        loading?.classList.remove("d-none");
+    };
+
+    const esconderLoading = () => {
+        requisicoesAtivas = Math.max(0, requisicoesAtivas - 1);
+
+        if (requisicoesAtivas === 0) {
+            loading?.classList.add("d-none");
+        }
+    };
+
+    const executarComLoading = async (requisicao) => {
+        mostrarLoading();
+
+        try {
+            return await requisicao();
+        } finally {
+            esconderLoading();
+        }
+    };
+    const fetchComLoading = (...args) => {
+        return executarComLoading(() => fetch(...args));
+    };
 
     // Máscara automática de CPF
     document.addEventListener("input", (event) => {
@@ -93,7 +125,7 @@ document.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
-    const resposta = await fetch(form.action, {
+    const resposta = await fetchComLoading(form.action, {
         method: "POST",
         body: new FormData(form),
         headers: {
@@ -141,7 +173,7 @@ document.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
-        const resposta = await fetch(form.action, {
+        const resposta = await fetchComLoading(form.action, {
             method: "POST",
             body: new FormData(form),
             headers: {
@@ -182,7 +214,7 @@ document.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
-        const resposta = await fetch(form.action, {
+        const resposta = await fetchComLoading(form.action, {
             method: "POST",
             body: new FormData(form),
             headers: {

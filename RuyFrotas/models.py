@@ -55,7 +55,7 @@ class Motorista(models.Model):
     cpf = models.CharField(max_length=11)
     num_cnh = models.CharField(max_length=20)
     tipo_cnh = models.CharField(
-        max_length=1,
+        max_length=9,
         choices=CATEGORIAS_CNH
     )
     tipo_sangue = models.CharField(
@@ -98,7 +98,7 @@ class Veiculo(models.Model):
     marca = models.CharField(max_length=200)
     ano =models.IntegerField()
     cor = models.CharField(max_length=100)
-    tipo_combustivel = models.CharField(max_length = 1, choices = COMBUSTIVEIS)
+    tipo_combustivel = models.CharField(max_length = 9, choices = COMBUSTIVEIS)
     tipo_cambio = models.CharField(max_length=12, choices= CAMBIOS)
     quilometragem = models.IntegerField()
     capacidade =models.IntegerField()
@@ -109,6 +109,13 @@ class Veiculo(models.Model):
         choices=STATUS,
         default='FUNCIONANDO'
     )
+    def get_tipo_combustivel_display(self):
+        selecionados = self.tipo_combustivel.split(',')
+
+        return ', '.join(
+            nome for codigo, nome in self.COMBUSTIVEIS
+            if codigo in selecionados
+        )
 
     def __str__(self):
         return self.apelido
@@ -154,7 +161,7 @@ class Manutencao(models.Model):
           return self.titulo
 
 class Gasto(models.Model):
-    veiculo = models.ForeignKey(Veiculo, on_delete=models.CASCADE, related_name='gastos')
+    veiculo = models.ForeignKey(Veiculo,on_delete=models.SET_NULL,related_name='gastos',null=True,blank=True)
     setor = models.CharField(max_length=20)  #Posterioremente será um select
     titulo = models.CharField(max_length=300)
     data = models.DateTimeField(auto_now_add=True)
